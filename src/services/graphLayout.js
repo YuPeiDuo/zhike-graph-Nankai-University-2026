@@ -25,7 +25,7 @@ export function computeGraphPositions(courses) {
   peList
     .sort((a, b) => a.layer - b.layer)
     .forEach((c) => {
-      pos[c.id] = { x: colX[c.layer] || 85 + c.layer * 195, y: 602 };
+      pos[c.id] = { x: colX[c.layer] || 85 + c.layer * 195, y: 700 };
     });
   return pos;
 }

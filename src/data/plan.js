@@ -86,7 +86,7 @@ export const PLAN_2025_SE = {
           semesterText: "1-6",
           required: true,
           college: "马克思主义基础理论教学部",
-          status: "in_progress",
+          status: "pending",
           note: "贯穿第 1-6 学期"
         },
         {
@@ -97,7 +97,7 @@ export const PLAN_2025_SE = {
           semesterText: "1-8",
           required: true,
           college: "马克思主义基础理论教学部",
-          status: "in_progress",
+          status: "pending",
           note: "贯穿第 1-8 学期"
         },
         {
@@ -148,7 +148,7 @@ export const PLAN_2025_SE = {
       id: "military",
       name: "军事体育与健康类",
       kind: "通识必修",
-      requiredCredits: 11,
+      requiredCredits: 7,
       courses: [
         {
           code: "MHEC0003",
@@ -193,41 +193,6 @@ export const PLAN_2025_SE = {
           college: "教务部",
           status: "mastered",
           score: 93
-        },
-        {
-          code: "—",
-          name: "身体素质训练",
-          credits: 1,
-          semester: 1,
-          semesterText: "体育",
-          required: true,
-          college: "体育教学部",
-          status: "mastered",
-          score: 89,
-          group: "体育模块（4 学分）"
-        },
-        {
-          code: "—",
-          name: "特色马拉松",
-          credits: 1,
-          semester: 2,
-          semesterText: "体育",
-          required: true,
-          college: "体育教学部",
-          status: "mastered",
-          score: 95,
-          group: "体育模块（4 学分）"
-        },
-        {
-          code: "—",
-          name: "专项运动训练",
-          credits: 2,
-          semester: 3,
-          semesterText: "体育",
-          required: true,
-          college: "体育教学部",
-          status: "in_progress",
-          group: "体育模块（4 学分）"
         }
       ]
     },
@@ -264,7 +229,7 @@ export const PLAN_2025_SE = {
           semesterText: "3",
           required: true,
           college: "文学院",
-          status: "in_progress"
+          status: "pending"
         },
         {
           code: "ECON0340",
@@ -318,7 +283,8 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: false,
           college: "哲学院",
-          status: "pending",
+          status: "in_progress",
+          courseId: "PHIL0141",
           group: "人文基础与四史模块（多选一）"
         }
       ]
@@ -359,7 +325,7 @@ export const PLAN_2025_SE = {
           semesterText: "3",
           required: true,
           college: "大学物理及实验",
-          status: "in_progress"
+          status: "pending"
         }
       ]
     },
@@ -387,7 +353,7 @@ export const PLAN_2025_SE = {
           semesterText: "3",
           required: true,
           college: "软件学院",
-          status: "mastered",
+          status: "in_progress",
           courseId: "SE201"
         },
         {
@@ -398,7 +364,7 @@ export const PLAN_2025_SE = {
           semesterText: "3",
           required: true,
           college: "软件学院",
-          status: "mastered",
+          status: "in_progress",
           courseId: "SE202"
         },
         {
@@ -409,7 +375,7 @@ export const PLAN_2025_SE = {
           semesterText: "4",
           required: true,
           college: "软件学院",
-          status: "in_progress",
+          status: "pending",
           courseId: "SE204"
         },
         {
@@ -476,7 +442,7 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: true,
           college: "软件学院",
-          status: "in_progress",
+          status: "pending",
           courseId: "SE203"
         },
         {
@@ -487,7 +453,7 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: true,
           college: "软件学院",
-          status: "pending"
+          status: "in_progress"
         },
         {
           code: "SOFTO007",
@@ -611,7 +577,7 @@ export const PLAN_2025_SE = {
           semesterText: "3",
           required: false,
           college: "软件学院",
-          status: "in_progress",
+          status: "pending",
           group: "专业选修模块（至少 1 门）"
         },
         {
@@ -737,8 +703,8 @@ export const PLAN_2025_SE = {
           term: "夏",
           required: false,
           college: "软件学院",
-          status: "mastered",
-          score: 90,
+          status: "in_progress",
+          courseId: "SOFTO215",
           group: "软件工程实训模块（至少 2 门）"
         },
         {
@@ -783,7 +749,8 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: false,
           college: "软件学院",
-          status: "pending",
+          status: "in_progress",
+          courseId: "SOFTO173",
           group: "软件编程与设计模块（至少 1 门）"
         },
         {

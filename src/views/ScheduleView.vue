@@ -13,18 +13,7 @@ const ui = useUiStore();
 const { locate } = useCourseLocate();
 
 const days = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
-const periods = [
-  { p: 1, t: "08:00" },
-  { p: 2, t: "08:55" },
-  { p: 3, t: "10:00" },
-  { p: 4, t: "10:55" },
-  { p: 5, t: "12:00" },
-  { p: 6, t: "14:00" },
-  { p: 7, t: "14:55" },
-  { p: 8, t: "16:00" },
-  { p: 9, t: "16:55" },
-  { p: 10, t: "18:30" }
-];
+const periods = Array.from({ length: 14 }, (_, index) => ({ p: index + 1 }));
 const blockColors = [
   "bg-blue-50 border-blue-300 text-blue-900",
   "bg-indigo-50 border-indigo-300 text-indigo-900",
@@ -38,6 +27,9 @@ const activeCourses = computed(() =>
   courseStore.courses.filter((c) => c.status === "in_progress" && c.majors.includes(user.major))
 );
 
+// 无固定节次的课程（如体育保健等实践类教学）
+const practiceCourses = computed(() => activeCourses.value.filter((c) => !(c.schedule || []).length));
+
 const schedule = computed(() => {
   const cells = {};
   const skip = {};
@@ -45,7 +37,7 @@ const schedule = computed(() => {
   activeCourses.value.forEach((course, index) => {
     color[course.id] = blockColors[index % blockColors.length];
     (course.schedule || []).forEach((slot) => {
-      cells[`${slot.day}-${slot.start}`] = { course, span: slot.span };
+      cells[`${slot.day}-${slot.start}`] = { course, span: slot.span, room: slot.room || "" };
       for (let k = 1; k < slot.span; k++) skip[`${slot.day}-${slot.start + k}`] = true;
     });
   });
@@ -56,7 +48,9 @@ const schedule = computed(() => {
       if (skip[key]) continue;
       const entry = cells[key];
       rowCells.push(
-        entry ? { type: "course", day, course: entry.course, span: entry.span } : { type: "empty", day }
+        entry
+          ? { type: "course", day, course: entry.course, span: entry.span, room: entry.room }
+          : { type: "empty", day }
       );
     }
     return { ...row, cells: rowCells };
@@ -64,9 +58,13 @@ const schedule = computed(() => {
   return { rows, color };
 });
 
-function roomOf(course) {
+function roomOf(course, slotRoom) {
   const note = courseStore.notes[course.id];
-  return note && note.room ? note.room : course.room;
+  return (note && note.room) || slotRoom || course.room;
+}
+
+function examOf(course) {
+  return courseStore.notes[course.id]?.exam || "待定";
 }
 </script>
 
@@ -74,7 +72,7 @@ function roomOf(course) {
   <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-xl font-bold text-slate-900">我的课表（2026 秋季学期）</h1>
+        <h1 class="text-xl font-bold text-slate-900">我的课表（2026-2027 学年第一学期）</h1>
         <p class="text-xs text-slate-500 mt-0.5">
           点击课表中的课程可编辑教材/教室/考试/大作业备注，或反向定位至课程检索与树状图谱
         </p>
@@ -89,7 +87,7 @@ function roomOf(course) {
 
     <div class="grid grid-cols-1 xl:grid-cols-4 gap-4">
       <div class="xl:col-span-3 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-x-auto">
-        <table class="w-full min-w-[680px] border-collapse text-xs">
+        <table class="w-full min-w-[720px] border-collapse text-xs">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200">
               <th class="w-16 py-2.5 px-2 text-slate-500 font-medium border-r border-slate-200">节次</th>
@@ -110,7 +108,6 @@ function roomOf(course) {
             >
               <td class="px-2 py-1 text-center border-r border-slate-200 bg-slate-50/60">
                 <div class="font-semibold text-slate-700">第{{ row.p }}节</div>
-                <div class="text-[10px] text-slate-400">{{ row.t }}</div>
               </td>
               <td
                 v-for="cell in row.cells"
@@ -130,7 +127,7 @@ function roomOf(course) {
                 >
                   <div>
                     <div class="font-bold leading-snug">{{ cell.course.shortName }}</div>
-                    <div class="text-[11px] opacity-80 mt-0.5">{{ roomOf(cell.course) }}</div>
+                    <div class="text-[11px] opacity-80 mt-0.5">{{ roomOf(cell.course, cell.room) }}</div>
                   </div>
                   <div class="mt-2 flex items-center justify-between gap-1">
                     <span class="text-[10px] opacity-75">{{ cell.course.teacher }}</span>
@@ -145,6 +142,20 @@ function roomOf(course) {
             </tr>
           </tbody>
         </table>
+
+        <div v-if="practiceCourses.length" class="border-t border-slate-200 px-4 py-3 bg-slate-50/70">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-700">实践类教学（无固定节次）</span>
+            <button
+              v-for="course in practiceCourses"
+              :key="course.id"
+              class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-700 hover:border-blue-400 transition"
+              @click="ui.openNote(course.id)"
+            >
+              {{ course.name }} · {{ course.teacher }} · {{ course.room }}
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 space-y-3">
@@ -171,9 +182,7 @@ function roomOf(course) {
               </button>
             </div>
             <div class="text-[11px] text-slate-500">
-              教室：{{ courseStore.notes[course.id]?.room || course.room }} · 考试：{{
-                courseStore.notes[course.id]?.exam || "待定"
-              }}
+              教室：{{ courseStore.notes[course.id]?.room || course.room }} · 考试：{{ examOf(course) }}
             </div>
             <div v-if="courseStore.notes[course.id]?.book" class="text-[11px] text-slate-600">
               教材：{{ courseStore.notes[course.id].book }}

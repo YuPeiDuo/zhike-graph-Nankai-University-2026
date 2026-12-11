@@ -73,9 +73,9 @@ watch(
           <td class="py-3 px-4 text-right">
             <button
               class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[11px] font-medium transition"
-              @click.stop="emit('locate', course.id)"
+              @click.stop="emit('locate', course.id, course.inGraph === false ? 'table' : 'graph')"
             >
-              图谱定位
+              {{ course.inGraph === false ? "常规定位" : "图谱定位" }}
             </button>
           </td>
         </tr>

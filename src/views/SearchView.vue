@@ -93,7 +93,7 @@ function resetView() {
         :list="list"
         :located-id="ui.locatedCourseId"
         @open="ui.openCourse"
-        @locate="(id) => locate(id, 'graph')"
+        @locate="(id, mode) => locate(id, mode)"
       />
     </section>
   </div>

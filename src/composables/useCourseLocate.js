@@ -13,10 +13,12 @@ export function useCourseLocate() {
   function locate(courseId, mode = "graph") {
     const course = courses.courseById(courseId);
     if (!course) return;
+    // 通识选修等未纳入知识图谱的课程，自动退回常规视图定位
+    const target = mode === "graph" && course.inGraph === false ? "table" : mode;
     ui.closeModals();
     ui.query = "";
     ui.hoveredNodeId = null;
-    if (mode === "graph") {
+    if (target === "graph") {
       ui.graphZoom = 1;
       ui.graphPan = { x: 16, y: 10 };
       if (course.isPE) ui.showPE = true;
@@ -33,8 +35,8 @@ export function useCourseLocate() {
       };
     }
     ui.locatedCourseId = course.id;
-    router.push({ name: "search", query: { view: mode } });
-    showToast(`已在${mode === "graph" ? "树状视图" : "常规视图"}中定位《${course.shortName}》`, "info");
+    router.push({ name: "search", query: { view: target } });
+    showToast(`已在${target === "graph" ? "树状视图" : "常规视图"}中定位《${course.shortName}》`, "info");
   }
 
   return { locate };

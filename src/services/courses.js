@@ -146,6 +146,7 @@ export function getFilteredTableCourses(
 /** 图谱中可见的课程 */
 export function getGraphCourses(courses, { major, showPE }) {
   return courses.filter((c) => {
+    if (c.inGraph === false) return false;
     if (!c.majors.includes(major)) return false;
     if (c.isPE && !showPE) return false;
     return true;

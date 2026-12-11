@@ -263,7 +263,7 @@ defineExpose({ resetView });
 </script>
 
 <template>
-  <div ref="wrapperRef" class="relative h-[680px] bg-slate-50/40 overflow-hidden">
+  <div ref="wrapperRef" class="relative h-[780px] bg-slate-50/40 overflow-hidden">
     <svg
       class="w-full h-full graph-canvas"
       role="img"
@@ -336,8 +336,8 @@ defineExpose({ resetView });
         </text>
 
         <template v-if="ui.showPE">
-          <line x1="35" y1="542" x2="920" y2="542" stroke="#e2e8f0" stroke-dasharray="5 5" />
-          <text x="45" y="560" fill="#94a3b8" font-size="10.5" font-weight="600">体育课程路径</text>
+          <line x1="35" y1="640" x2="920" y2="640" stroke="#e2e8f0" stroke-dasharray="5 5" />
+          <text x="45" y="658" fill="#94a3b8" font-size="10.5" font-weight="600">体育课程路径</text>
         </template>
 
         <path
