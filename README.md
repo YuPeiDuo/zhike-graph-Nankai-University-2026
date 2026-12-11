@@ -149,7 +149,7 @@ zhike-graph/
 │   └── views/                # 6 个页面
 ├── tests/services.test.js    # 18 个逻辑单元测试
 ├── screenshots/              # 主要页面截图
-├── docs/                     # 需求、分工、开发日志
+├── docs/                     # 需求清单、小组分工、开发日志、考核自查清单
 └── README.md
 ```
 
@@ -199,6 +199,8 @@ zhike-graph/
 | 至少实现一次数据持久化或 Mock 数据 | localStorage 持久化 + 内置 Mock 数据 |
 | 适配桌面端和手机端 | Tailwind 响应式断点，移动端导航与单列布局（见 `screenshots/12-plan-mobile.png`） |
 | 可执行 `npm install / dev / build` | 已配置并通过验证 |
+
+> 逐项自查（技术栈、最低功能、交付物、README、常见扣分点、提交前 8 件事）见 [`docs/考核要求自查清单.md`](docs/考核要求自查清单.md)。
 
 ## 测试
 
