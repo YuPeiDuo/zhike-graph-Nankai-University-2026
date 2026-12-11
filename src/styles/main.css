@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family:
+      Inter,
+      -apple-system,
+      BlinkMacSystemFont,
+      'PingFang SC',
+      'Hiragino Sans GB',
+      'Microsoft YaHei',
+      sans-serif;
+  }
+}
+
+@keyframes pulse-amber {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(245, 158, 11, 0.7));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.95));
+  }
+}
+@keyframes pulse-red {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0.7));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.95));
+  }
+}
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes locate-ring {
+  0% {
+    r: 30;
+    opacity: 1;
+    stroke-width: 4;
+  }
+  100% {
+    r: 52;
+    opacity: 0;
+    stroke-width: 1;
+  }
+}
+
+.node-pulse-recommended {
+  animation: pulse-amber 2.2s infinite ease-in-out;
+}
+.node-pulse-failed {
+  animation: pulse-red 1.8s infinite ease-in-out;
+}
+.edge-animated {
+  stroke-dasharray: 6 6;
+  animation: dash-flow 1.2s linear infinite;
+}
+.locate-ripple {
+  animation: locate-ring 1.3s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node-pulse-recommended,
+  .node-pulse-failed,
+  .edge-animated,
+  .locate-ripple {
+    animation: none;
+  }
+}
+
+.graph-canvas {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.graph-canvas:active {
+  cursor: grabbing;
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
