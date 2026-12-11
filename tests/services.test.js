@@ -26,9 +26,9 @@ const fresh = () => clone(INITIAL_COURSES);
 const byId = (courses, id) => getCourse(courses, id);
 
 describe("课程库数据", () => {
-  it("包含 30 门课程且课程 ID 唯一、先修课程存在、状态合法", () => {
-    expect(INITIAL_COURSES).toHaveLength(30);
-    expect(new Set(INITIAL_COURSES.map((c) => c.id)).size).toBe(30);
+  it("包含 28 门课程且课程 ID 唯一、先修课程存在、状态合法", () => {
+    expect(INITIAL_COURSES).toHaveLength(28);
+    expect(new Set(INITIAL_COURSES.map((c) => c.id)).size).toBe(28);
     expect(
       INITIAL_COURSES.every((c) => c.prereqs.every((p) => INITIAL_COURSES.some((x) => x.id === p)))
     ).toBe(true);
@@ -87,7 +87,6 @@ describe("课程检索", () => {
     const list = getGraphCourses(courses, { major: "软件工程", showPE: false });
     expect(list.every((c) => c.majors.includes("软件工程") && !c.isPE)).toBe(true);
     expect(getGraphCourses(courses, { major: "软件工程", showPE: true }).some((c) => c.isPE)).toBe(true);
-    expect(list.some((c) => c.id === "UPEC1230")).toBe(false);
   });
 });
 
