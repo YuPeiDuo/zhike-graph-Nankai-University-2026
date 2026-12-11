@@ -214,7 +214,40 @@ npm test
 - 培养方案 8 学期 / 8 模块 / 68 门课程、学分统计、状态联动
 - 任务新增校验与筛选、周/月日期边界
 
+## 参考资料与工具
+
+**参考文档**
+
+- Vue 3：https://cn.vuejs.org/
+- Vite：https://cn.vite.dev/
+- Vue Router：https://router.vuejs.org/zh/
+- Pinia：https://pinia.vuejs.org/zh/
+- Tailwind CSS：https://tailwindcss.com/docs
+- Lucide 图标：https://lucide.dev/icons/
+- Vitest：https://vitest.dev/
+- ESLint / Prettier：https://eslint.org/ 、https://prettier.io/
+
+**开发工具**
+
+| 工具 | 用途 |
+| --- | --- |
+| VS Code | 代码编辑、Vue 插件、ESLint / Prettier 集成 |
+| Chrome / Edge DevTools | 页面调试、响应式与性能检查 |
+| Git + 远程仓库 | 版本管理与提交记录（见 `git log`） |
+| Node.js 22 + npm / pnpm | 依赖安装、开发与构建 |
+| AI 编程助手 | 辅助生成样式草稿与示例课程数据、排查构建问题；核心业务逻辑由组员逐行理解、调试并通过测试 |
+
+演示数据与课程图标均来自项目内置 Mock 数据与 Lucide 开源图标库，未接入学校真实教务系统。
+
 ## 截图
+
+**培养计划（按学期）**
+
+![培养计划](screenshots/02-plan-semester.png)
+
+**课程检索（树状知识图谱）**
+
+![课程知识图谱](screenshots/05-search-graph.png)
 
 | 页面 | 截图 |
 | --- | --- |
