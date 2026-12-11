@@ -13,7 +13,11 @@ export default defineConfig({
   server: {
     host: "127.0.0.1",
     port: 5173,
-    strictPort: false
+    strictPort: false,
+    watch: {
+      // 忽略编辑器写入文件时产生的临时目录，避免文件监听因占用报 EBUSY 而崩溃
+      ignored: ["**/.git/**", "**/node_modules/**", "**/.*.tmpdir/**", "**/*.tmp"]
+    }
   },
   preview: {
     host: "127.0.0.1",

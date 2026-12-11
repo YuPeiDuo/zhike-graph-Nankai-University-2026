@@ -34,7 +34,7 @@ const elecAll = computed({
     class="w-full lg:w-64 shrink-0 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 space-y-4"
   >
     <button
-      class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition"
+      class="w-full py-2.5 px-3 rounded-xl bg-blue-600 bg-gradient-to-r from-blue-600 to-indigo-600 hover:bg-blue-700 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition"
       @click="emit('toggle-view')"
     >
       <component :is="isGraph ? Table2 : Network" class="w-4 h-4" />

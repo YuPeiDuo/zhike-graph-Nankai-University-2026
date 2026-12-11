@@ -49,10 +49,10 @@ function submit() {
 
 <template>
   <div
-    class="min-h-screen -m-0 flex items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-4"
+    class="min-h-screen -m-0 flex items-center justify-center bg-slate-900 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-4"
   >
     <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
-      <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-7 text-white">
+      <div class="bg-blue-600 bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-7 text-white">
         <div class="flex items-center gap-3 mb-2">
           <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
             <Network class="w-6 h-6" />
