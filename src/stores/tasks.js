@@ -1,13 +1,13 @@
-import { defineStore } from 'pinia';
-import { INITIAL_TASKS } from '@/data/courses';
-import { addTask } from '@/services/tasks';
-import { loadProfile } from '@/services/storage';
-import { clone } from '@/services/utils';
-import { useUserStore } from './user';
-import { useCourseStore } from './courses';
+import { defineStore } from "pinia";
+import { INITIAL_TASKS } from "@/data/courses";
+import { addTask } from "@/services/tasks";
+import { loadProfile } from "@/services/storage";
+import { clone } from "@/services/utils";
+import { useUserStore } from "./user";
+import { useCourseStore } from "./courses";
 
 /** 课程任务提醒 */
-export const useTaskStore = defineStore('tasks', {
+export const useTaskStore = defineStore("tasks", {
   state: () => ({
     tasks: clone(INITIAL_TASKS)
   }),

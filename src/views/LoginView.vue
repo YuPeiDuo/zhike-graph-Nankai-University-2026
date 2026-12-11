@@ -1,12 +1,12 @@
 <script setup>
-import { reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { Network } from 'lucide-vue-next';
-import { useUserStore } from '@/stores/user';
-import { useCourseStore } from '@/stores/courses';
-import { useTaskStore } from '@/stores/tasks';
-import { useUiStore } from '@/stores/ui';
-import { useToast } from '@/composables/useToast';
+import { reactive, ref } from "vue";
+import { useRouter } from "vue-router";
+import { Network } from "lucide-vue-next";
+import { useUserStore } from "@/stores/user";
+import { useCourseStore } from "@/stores/courses";
+import { useTaskStore } from "@/stores/tasks";
+import { useUiStore } from "@/stores/ui";
+import { useToast } from "@/composables/useToast";
 
 const router = useRouter();
 const user = useUserStore();
@@ -15,25 +15,25 @@ const taskStore = useTaskStore();
 const ui = useUiStore();
 const { showToast } = useToast();
 
-const form = reactive({ studentId: '2024081201', password: '123456', major: '软件工程' });
-const errors = reactive({ studentId: '', password: '' });
+const form = reactive({ studentId: "2024081201", password: "123456", major: "软件工程" });
+const errors = reactive({ studentId: "", password: "" });
 const submitting = ref(false);
 
 function validate() {
-  errors.studentId = '';
-  errors.password = '';
+  errors.studentId = "";
+  errors.password = "";
   if (!/^\d{8,12}$/.test(form.studentId.trim())) {
-    errors.studentId = '请输入 8-12 位数字学号';
+    errors.studentId = "请输入 8-12 位数字学号";
   }
-  if (form.password !== '123456') {
-    errors.password = '演示密码为 123456';
+  if (form.password !== "123456") {
+    errors.password = "演示密码为 123456";
   }
   return !errors.studentId && !errors.password;
 }
 
 function submit() {
   if (!validate()) {
-    showToast('请检查登录信息后重试', 'warn');
+    showToast("请检查登录信息后重试", "warn");
     return;
   }
   submitting.value = true;
@@ -41,14 +41,16 @@ function submit() {
   courseStore.loadForProfile();
   taskStore.loadForProfile();
   ui.resetForMajor(form.major);
-  showToast(`欢迎回来，${user.name}（${user.major}）`, 'success');
-  router.push({ name: 'search' });
+  showToast(`欢迎回来，${user.name}（${user.major}）`, "success");
+  router.push({ name: "search" });
   submitting.value = false;
 }
 </script>
 
 <template>
-  <div class="min-h-screen -m-0 flex items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-4">
+  <div
+    class="min-h-screen -m-0 flex items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-4"
+  >
     <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-7 text-white">
         <div class="flex items-center gap-3 mb-2">
@@ -88,7 +90,11 @@ function submit() {
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1" for="login-major">所属专业</label>
-          <select id="login-major" v-model="form.major" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <select
+            id="login-major"
+            v-model="form.major"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
             <option value="软件工程">软件工程</option>
             <option value="人工智能">人工智能</option>
             <option value="计算机科学与技术">计算机科学与技术</option>
@@ -101,7 +107,9 @@ function submit() {
         >
           登录系统
         </button>
-        <p class="text-center text-xs text-slate-400">演示账号已预填；演示密码为 123456，请勿输入真实教务密码</p>
+        <p class="text-center text-xs text-slate-400">
+          演示账号已预填；演示密码为 123456，请勿输入真实教务密码
+        </p>
       </form>
     </div>
   </div>

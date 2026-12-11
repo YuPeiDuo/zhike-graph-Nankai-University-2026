@@ -1,11 +1,11 @@
-import { createApp } from 'vue';
-import { createPinia } from 'pinia';
-import App from './App.vue';
-import router from './router';
-import { useUserStore } from './stores/user';
-import { useCourseStore } from './stores/courses';
-import { useTaskStore } from './stores/tasks';
-import './styles/main.css';
+import { createApp } from "vue";
+import { createPinia } from "pinia";
+import App from "./App.vue";
+import router from "./router";
+import { useUserStore } from "./stores/user";
+import { useCourseStore } from "./stores/courses";
+import { useTaskStore } from "./stores/tasks";
+import "./styles/main.css";
 
 const app = createApp(App);
 const pinia = createPinia();
@@ -20,4 +20,4 @@ if (user.loggedIn) {
 }
 
 app.use(router);
-app.mount('#app');
+app.mount("#app");

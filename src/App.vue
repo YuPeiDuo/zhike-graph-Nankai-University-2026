@@ -1,14 +1,14 @@
 <script setup>
-import { watch } from 'vue';
-import { RouterView } from 'vue-router';
-import AppHeader from '@/components/AppHeader.vue';
-import CourseModal from '@/components/CourseModal.vue';
-import NoteModal from '@/components/NoteModal.vue';
-import ToastHost from '@/components/ToastHost.vue';
-import { useUserStore } from '@/stores/user';
-import { useCourseStore } from '@/stores/courses';
-import { useTaskStore } from '@/stores/tasks';
-import { saveProfile } from '@/services/storage';
+import { watch } from "vue";
+import { RouterView } from "vue-router";
+import AppHeader from "@/components/AppHeader.vue";
+import CourseModal from "@/components/CourseModal.vue";
+import NoteModal from "@/components/NoteModal.vue";
+import ToastHost from "@/components/ToastHost.vue";
+import { useUserStore } from "@/stores/user";
+import { useCourseStore } from "@/stores/courses";
+import { useTaskStore } from "@/stores/tasks";
+import { saveProfile } from "@/services/storage";
 
 const user = useUserStore();
 const courseStore = useCourseStore();

@@ -1,13 +1,13 @@
 <script setup>
-import { nextTick, ref, watch } from 'vue';
-import StatusBadge from './StatusBadge.vue';
-import { getCategoryLabel } from '@/services/courses';
+import { nextTick, ref, watch } from "vue";
+import StatusBadge from "./StatusBadge.vue";
+import { getCategoryLabel } from "@/services/courses";
 
 const props = defineProps({
   list: { type: Array, required: true },
   locatedId: { type: String, default: null }
 });
-const emit = defineEmits(['open', 'locate']);
+const emit = defineEmits(["open", "locate"]);
 
 const bodyRef = ref(null);
 
@@ -17,7 +17,7 @@ watch(
     if (!id) return;
     await nextTick();
     const row = bodyRef.value?.querySelector(`[data-row-course="${id}"]`);
-    row?.scrollIntoView({ block: 'center', inline: 'nearest' });
+    row?.scrollIntoView({ block: "center", inline: "nearest" });
   }
 );
 </script>
@@ -44,16 +44,16 @@ watch(
           :data-row-course="course.id"
           class="cursor-pointer transition"
           :class="
-            locatedId === course.id
-              ? 'bg-amber-50 ring-1 ring-inset ring-amber-300'
-              : 'hover:bg-blue-50/40'
+            locatedId === course.id ? 'bg-amber-50 ring-1 ring-inset ring-amber-300' : 'hover:bg-blue-50/40'
           "
           @click="emit('open', course.id)"
         >
           <td class="py-3 px-4 font-mono text-slate-600">{{ course.code }}</td>
           <td class="py-3 px-4">
             <div class="font-semibold text-slate-900">{{ course.name }}</div>
-            <div class="text-[11px] text-slate-400">{{ getCategoryLabel(course) }} · 第{{ course.semester }}学期</div>
+            <div class="text-[11px] text-slate-400">
+              {{ getCategoryLabel(course) }} · 第{{ course.semester }}学期
+            </div>
           </td>
           <td class="py-3 px-4 text-slate-600">{{ course.college }}</td>
           <td class="py-3 px-4 text-slate-600">{{ course.teacher }}</td>
@@ -62,7 +62,7 @@ watch(
             <span
               class="px-2 py-0.5 rounded-full text-[11px]"
               :class="course.inPlan ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'"
-              >{{ course.inPlan ? '是' : '否' }}</span
+              >{{ course.inPlan ? "是" : "否" }}</span
             >
           </td>
           <td class="py-3 px-4"><StatusBadge :status="course.status" /></td>

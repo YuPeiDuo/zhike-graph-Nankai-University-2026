@@ -1,13 +1,13 @@
 /** 智课图谱 · 日期与文本工具函数 */
 
 export function localDateString(d = new Date()) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 export function datePeriod(dateStr, period, now = new Date()) {
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   let end;
-  if (period === 'week') {
+  if (period === "week") {
     start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
     end = new Date(start);
     end.setDate(end.getDate() + 6);
@@ -19,8 +19,8 @@ export function datePeriod(dateStr, period, now = new Date()) {
 }
 
 export function diffDays(dateStr) {
-  const a = new Date(localDateString() + 'T00:00:00Z');
-  const b = new Date(dateStr + 'T00:00:00Z');
+  const a = new Date(localDateString() + "T00:00:00Z");
+  const b = new Date(dateStr + "T00:00:00Z");
   return Math.round((b - a) / 86400000);
 }
 

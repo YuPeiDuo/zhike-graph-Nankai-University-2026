@@ -1,11 +1,11 @@
 <script setup>
-import { useToast } from '@/composables/useToast';
+import { useToast } from "@/composables/useToast";
 
 const { toasts } = useToast();
 const toneClass = {
-  info: 'bg-slate-900 text-white',
-  success: 'bg-emerald-600 text-white',
-  warn: 'bg-amber-500 text-white'
+  info: "bg-slate-900 text-white",
+  success: "bg-emerald-600 text-white",
+  warn: "bg-amber-500 text-white"
 };
 </script>
 
@@ -27,7 +27,9 @@ const toneClass = {
 <style scoped>
 .toast-enter-active,
 .toast-leave-active {
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
 }
 .toast-enter-from,
 .toast-leave-to {

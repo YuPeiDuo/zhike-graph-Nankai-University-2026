@@ -1,12 +1,12 @@
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import { useCourseStore } from '@/stores/courses';
-import { useUiStore } from '@/stores/ui';
-import { getCourse, getFollowUps, getGraphCourses } from '@/services/courses';
-import { computeGraphPositions } from '@/services/graphLayout';
-import { STATUS_META } from '@/data/courses';
+import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { useCourseStore } from "@/stores/courses";
+import { useUiStore } from "@/stores/ui";
+import { getCourse, getFollowUps, getGraphCourses } from "@/services/courses";
+import { computeGraphPositions } from "@/services/graphLayout";
+import { STATUS_META } from "@/data/courses";
 
-const emit = defineEmits(['open']);
+const emit = defineEmits(["open"]);
 
 const courseStore = useCourseStore();
 const ui = useUiStore();
@@ -18,7 +18,9 @@ const courses = computed(() =>
 );
 const positions = computed(() => computeGraphPositions(courses.value));
 const visibleIds = computed(() => new Set(courses.value.map((c) => c.id)));
-const hoveredCourse = computed(() => (hoveredId.value ? getCourse(courseStore.courses, hoveredId.value) : null));
+const hoveredCourse = computed(() =>
+  hoveredId.value ? getCourse(courseStore.courses, hoveredId.value) : null
+);
 
 const relatedIds = computed(() => {
   const ids = new Set();
@@ -33,14 +35,21 @@ const relatedIds = computed(() => {
   return ids;
 });
 
-const layerLabels = ['基础入门', '学科基石', '专业核心', '方向进阶', '前沿专题'];
+const layerLabels = ["基础入门", "学科基石", "专业核心", "方向进阶", "前沿专题"];
 const layerXs = [85, 270, 470, 670, 865];
 
 const tooltip = computed(() => {
   const course = hoveredCourse.value;
   if (!course) return null;
-  const preNames = course.prereqs.map((pid) => getCourse(courseStore.courses, pid)?.shortName).filter(Boolean).join('、') || '无';
-  const nextNames = getFollowUps(courseStore.courses, course.id).map((nc) => nc.shortName).join('、') || '无';
+  const preNames =
+    course.prereqs
+      .map((pid) => getCourse(courseStore.courses, pid)?.shortName)
+      .filter(Boolean)
+      .join("、") || "无";
+  const nextNames =
+    getFollowUps(courseStore.courses, course.id)
+      .map((nc) => nc.shortName)
+      .join("、") || "无";
   return { course, preNames, nextNames };
 });
 
@@ -59,55 +68,71 @@ const nodes = computed(() =>
       const dimByHover = hoveredId.value && !relatedIds.value.has(c.id);
       const opacity = (!matchSearch && !hoveredId.value) || dimByHover ? 0.24 : 1;
 
-      let fill = '#ffffff';
-      let stroke = '#475569';
+      let fill = "#ffffff";
+      let stroke = "#475569";
       let strokeWidth = 2;
-      let icon = '';
-      let iconColor = '#334155';
-      let pulseClass = '';
+      let icon = "";
+      let iconColor = "#334155";
+      let pulseClass = "";
       let tag = null;
 
       if (ui.enhancedVisual) {
-        if (c.status === 'mastered') {
-          fill = '#10b981';
-          stroke = '#059669';
-          icon = '✓';
-          iconColor = '#ffffff';
-        } else if (c.status === 'in_progress') {
-          fill = '#3b82f6';
-          stroke = '#1d4ed8';
-          icon = '学';
-          iconColor = '#ffffff';
-        } else if (c.status === 'available') {
-          fill = '#ffffff';
-          stroke = '#3b82f6';
+        if (c.status === "mastered") {
+          fill = "#10b981";
+          stroke = "#059669";
+          icon = "✓";
+          iconColor = "#ffffff";
+        } else if (c.status === "in_progress") {
+          fill = "#3b82f6";
+          stroke = "#1d4ed8";
+          icon = "学";
+          iconColor = "#ffffff";
+        } else if (c.status === "available") {
+          fill = "#ffffff";
+          stroke = "#3b82f6";
           strokeWidth = 2.8;
-          icon = '选';
-          iconColor = '#2563eb';
-        } else if (c.status === 'locked') {
-          fill = '#e2e8f0';
-          stroke = '#94a3b8';
-          icon = '🔒';
-          iconColor = '#475569';
-        } else if (c.status === 'recommended') {
-          fill = '#f59e0b';
-          stroke = '#d97706';
-          icon = '★';
-          iconColor = '#ffffff';
-          pulseClass = 'node-pulse-recommended';
-          tag = { text: '推荐', x: 18, y: -28, width: 32, fill: '#fef3c7', stroke: '#f59e0b', color: '#b45309' };
-        } else if (c.status === 'failed') {
-          fill = '#ef4444';
-          stroke = '#b91c1c';
-          icon = '!';
-          iconColor = '#ffffff';
-          pulseClass = 'node-pulse-failed';
-          tag = { text: '需巩固', x: 20, y: -28, width: 38, fill: '#fee2e2', stroke: '#ef4444', color: '#b91c1c' };
+          icon = "选";
+          iconColor = "#2563eb";
+        } else if (c.status === "locked") {
+          fill = "#e2e8f0";
+          stroke = "#94a3b8";
+          icon = "🔒";
+          iconColor = "#475569";
+        } else if (c.status === "recommended") {
+          fill = "#f59e0b";
+          stroke = "#d97706";
+          icon = "★";
+          iconColor = "#ffffff";
+          pulseClass = "node-pulse-recommended";
+          tag = {
+            text: "推荐",
+            x: 18,
+            y: -28,
+            width: 32,
+            fill: "#fef3c7",
+            stroke: "#f59e0b",
+            color: "#b45309"
+          };
+        } else if (c.status === "failed") {
+          fill = "#ef4444";
+          stroke = "#b91c1c";
+          icon = "!";
+          iconColor = "#ffffff";
+          pulseClass = "node-pulse-failed";
+          tag = {
+            text: "需巩固",
+            x: 20,
+            y: -28,
+            width: 38,
+            fill: "#fee2e2",
+            stroke: "#ef4444",
+            color: "#b91c1c"
+          };
         }
       } else {
-        stroke = '#475569';
-        icon = c.status === 'mastered' ? '✓' : '';
-        iconColor = '#334155';
+        stroke = "#475569";
+        icon = c.status === "mastered" ? "✓" : "";
+        iconColor = "#334155";
       }
 
       return {
@@ -125,7 +150,7 @@ const nodes = computed(() =>
         tag,
         name: c.name,
         shortName: c.shortName,
-        nature: c.isPE ? '体育' : c.category === 'required' ? '必修' : '选修',
+        nature: c.isPE ? "体育" : c.category === "required" ? "必修" : "选修",
         statusShort: STATUS_META[c.status].short
       };
     })
@@ -150,23 +175,23 @@ const edges = computed(() => {
 
       const isHoverEdge = hoveredId.value && (srcId === hoveredId.value || target.id === hoveredId.value);
 
-      let stroke = '#94a3b8';
-      let marker = 'arrow-normal';
+      let stroke = "#94a3b8";
+      let marker = "arrow-normal";
       let width = 1.6;
       let animated = false;
 
       if (isHoverEdge) {
-        stroke = '#2563eb';
-        marker = 'arrow-blue';
+        stroke = "#2563eb";
+        marker = "arrow-blue";
         width = 2.6;
-      } else if (ui.enhancedVisual && target.status === 'recommended') {
-        stroke = '#f59e0b';
-        marker = 'arrow-amber';
+      } else if (ui.enhancedVisual && target.status === "recommended") {
+        stroke = "#f59e0b";
+        marker = "arrow-amber";
         width = 2.4;
         animated = true;
-      } else if (ui.enhancedVisual && target.status === 'failed') {
-        stroke = '#ef4444';
-        marker = 'arrow-red';
+      } else if (ui.enhancedVisual && target.status === "failed") {
+        stroke = "#ef4444";
+        marker = "arrow-red";
         width = 2.4;
         animated = true;
       }
@@ -192,7 +217,7 @@ let startX = 0;
 let startY = 0;
 
 function onPointerDown(event) {
-  if (event.target.closest?.('.graph-node')) return;
+  if (event.target.closest?.(".graph-node")) return;
   if (event.button !== 0) return;
   dragging.value = true;
   startX = event.clientX - ui.graphPan.x;
@@ -250,16 +275,48 @@ defineExpose({ resetView });
       @lostpointercapture="stopDrag"
     >
       <defs>
-        <marker id="arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <marker
+          id="arrow-normal"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto-start-reverse"
+        >
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
         </marker>
-        <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <marker
+          id="arrow-amber"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
         </marker>
-        <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <marker
+          id="arrow-red"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444" />
         </marker>
-        <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <marker
+          id="arrow-blue"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
         </marker>
       </defs>
@@ -313,8 +370,16 @@ defineExpose({ resetView });
           @blur="hoveredId = null"
         >
           <circle v-if="node.located" r="34" fill="none" stroke="#2563eb" class="locate-ripple" />
-          <circle r="24" :fill="node.fill" :stroke="node.stroke" :stroke-width="node.strokeWidth" :class="node.pulseClass" />
-          <text y="5" text-anchor="middle" :fill="node.iconColor" font-size="14" font-weight="700">{{ node.icon }}</text>
+          <circle
+            r="24"
+            :fill="node.fill"
+            :stroke="node.stroke"
+            :stroke-width="node.strokeWidth"
+            :class="node.pulseClass"
+          />
+          <text y="5" text-anchor="middle" :fill="node.iconColor" font-size="14" font-weight="700">
+            {{ node.icon }}
+          </text>
           <g v-if="node.tag" :transform="`translate(${node.tag.x},${node.tag.y})`">
             <rect
               :x="-node.tag.width / 2"
@@ -326,10 +391,16 @@ defineExpose({ resetView });
               :stroke="node.tag.stroke"
               stroke-width="1"
             ></rect>
-            <text x="1" y="2" text-anchor="middle" :fill="node.tag.color" font-size="9.5" font-weight="700">{{ node.tag.text }}</text>
+            <text x="1" y="2" text-anchor="middle" :fill="node.tag.color" font-size="9.5" font-weight="700">
+              {{ node.tag.text }}
+            </text>
           </g>
-          <text y="40" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">{{ node.shortName }}</text>
-          <text y="54" text-anchor="middle" fill="#64748b" font-size="10">{{ node.nature }} · {{ node.statusShort }}</text>
+          <text y="40" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">
+            {{ node.shortName }}
+          </text>
+          <text y="54" text-anchor="middle" fill="#64748b" font-size="10">
+            {{ node.nature }} · {{ node.statusShort }}
+          </text>
         </g>
       </g>
     </svg>
@@ -339,7 +410,9 @@ defineExpose({ resetView });
       class="pointer-events-none absolute bottom-3 left-3 bg-white/95 backdrop-blur border border-slate-200 shadow-md rounded-xl px-3.5 py-2 text-xs text-slate-700"
     >
       <span class="font-bold text-slate-900">{{ tooltip.course.name }}</span> ·
-      {{ STATUS_META[tooltip.course.status].label }} ｜ 先修：{{ tooltip.preNames }} ｜ 后续：{{ tooltip.nextNames }}
+      {{ STATUS_META[tooltip.course.status].label }} ｜ 先修：{{ tooltip.preNames }} ｜ 后续：{{
+        tooltip.nextNames
+      }}
     </div>
   </div>
 </template>

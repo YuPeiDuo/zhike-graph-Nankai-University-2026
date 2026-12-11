@@ -1,16 +1,16 @@
 <script setup>
-import { computed } from 'vue';
-import { useRouter } from 'vue-router';
-import { Network } from 'lucide-vue-next';
-import { useCourseStore } from '@/stores/courses';
-import { useUserStore } from '@/stores/user';
-import { useUiStore } from '@/stores/ui';
-import { buildPlanModel } from '@/services/courses';
-import { formatCredits } from '@/services/utils';
-import StatCard from '@/components/StatCard.vue';
-import ModuleProgress from '@/components/ModuleProgress.vue';
-import PlanSemesterRow from '@/components/PlanSemesterRow.vue';
-import PlanModuleTable from '@/components/PlanModuleTable.vue';
+import { computed } from "vue";
+import { useRouter } from "vue-router";
+import { Network } from "lucide-vue-next";
+import { useCourseStore } from "@/stores/courses";
+import { useUserStore } from "@/stores/user";
+import { useUiStore } from "@/stores/ui";
+import { buildPlanModel } from "@/services/courses";
+import { formatCredits } from "@/services/utils";
+import StatCard from "@/components/StatCard.vue";
+import ModuleProgress from "@/components/ModuleProgress.vue";
+import PlanSemesterRow from "@/components/PlanSemesterRow.vue";
+import PlanModuleTable from "@/components/PlanModuleTable.vue";
 
 const router = useRouter();
 const courseStore = useCourseStore();
@@ -20,7 +20,7 @@ const ui = useUiStore();
 const model = computed(() => buildPlanModel(courseStore.courses, user.major));
 const totals = computed(() => model.value.totals);
 const semesters = computed(() => Array.from({ length: model.value.semesterCount }, (_, i) => i + 1));
-const mode = computed(() => (ui.planViewMode === 'module' ? 'module' : 'semester'));
+const mode = computed(() => (ui.planViewMode === "module" ? "module" : "semester"));
 
 const subtitle = computed(() =>
   model.value.official
@@ -33,7 +33,7 @@ const note = computed(() =>
     ? `本页按需求未列入公共英语选修、国际学分课程与通识选修模块课程；学校方案全程总计 ${formatCredits(
         model.value.officialTotal
       )} 学分，本页课程口径应修 ${formatCredits(totals.value.requiredCredits)} 学分。已录入课程库的课程（如数据结构、操作系统、概率论与数理统计）会与「课程检索」中的模拟修读状态实时联动。`
-    : '数据来源：课程库中标记为「培养计划」的课程；修读状态与「课程检索」实时联动。'
+    : "数据来源：课程库中标记为「培养计划」的课程；修读状态与「课程检索」实时联动。"
 );
 
 function openPlanCourse(item) {
@@ -42,11 +42,11 @@ function openPlanCourse(item) {
     return;
   }
   const module = model.value.modules.find((m) => m.courses.some((c) => c.uid === item.uid));
-  ui.openPlanCourse(item.uid, module?.name || '');
+  ui.openPlanCourse(item.uid, module?.name || "");
 }
 
 function goGraph() {
-  router.push({ name: 'search', query: { view: 'graph' } });
+  router.push({ name: "search", query: { view: "graph" } });
 }
 </script>
 
@@ -57,7 +57,8 @@ function goGraph() {
         <h1 class="text-xl font-bold text-slate-900">{{ user.major }} · 培养计划总览</h1>
         <p class="text-xs text-slate-500 mt-0.5">{{ subtitle }}</p>
         <p class="text-[11px] text-slate-400 mt-1">
-          共 {{ semesters.length }} 个学期 · {{ model.items.length }} 门课程 · 点击课程可查看学分、开课学期与修读状态
+          共 {{ semesters.length }} 个学期 · {{ model.items.length }} 门课程 ·
+          点击课程可查看学分、开课学期与修读状态
         </p>
       </div>
       <button
@@ -106,7 +107,12 @@ function goGraph() {
         <span class="text-[11px] text-slate-400">按培养方案模块统计：已修 / 应修</span>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-        <ModuleProgress v-for="(module, index) in model.modules" :key="module.id" :module="module" :index="index" />
+        <ModuleProgress
+          v-for="(module, index) in model.modules"
+          :key="module.id"
+          :module="module"
+          :index="index"
+        />
       </div>
     </div>
 
@@ -116,8 +122,8 @@ function goGraph() {
           <h2 class="text-sm font-semibold text-slate-900">培养计划明细</h2>
           <p class="text-[11px] text-slate-400 mt-0.5">
             {{
-              mode === 'module'
-                ? '按模块列出全部课程、学分、开课学期与必修标记'
+              mode === "module"
+                ? "按模块列出全部课程、学分、开课学期与必修标记"
                 : `按 ${semesters.length} 个学期展示课程安排，卡片上标注必修 / 选修与已修 / 在修 / 未修`
             }}
           </p>
@@ -125,14 +131,22 @@ function goGraph() {
         <div class="inline-flex items-center rounded-lg bg-slate-100 p-0.5 text-xs">
           <button
             class="px-3 py-1.5 rounded-md transition"
-            :class="mode === 'semester' ? 'bg-white text-slate-900 font-semibold shadow-xs' : 'text-slate-500 hover:text-slate-700'"
+            :class="
+              mode === 'semester'
+                ? 'bg-white text-slate-900 font-semibold shadow-xs'
+                : 'text-slate-500 hover:text-slate-700'
+            "
             @click="ui.planViewMode = 'semester'"
           >
             按学期
           </button>
           <button
             class="px-3 py-1.5 rounded-md transition"
-            :class="mode === 'module' ? 'bg-white text-slate-900 font-semibold shadow-xs' : 'text-slate-500 hover:text-slate-700'"
+            :class="
+              mode === 'module'
+                ? 'bg-white text-slate-900 font-semibold shadow-xs'
+                : 'text-slate-500 hover:text-slate-700'
+            "
             @click="ui.planViewMode = 'module'"
           >
             按模块明细

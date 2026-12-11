@@ -1,9 +1,9 @@
-import { ref } from 'vue';
+import { ref } from "vue";
 
 const toasts = ref([]);
 let seed = 0;
 
-export function showToast(message, type = 'info') {
+export function showToast(message, type = "info") {
   const id = ++seed;
   toasts.value.push({ id, message, type });
   setTimeout(() => {

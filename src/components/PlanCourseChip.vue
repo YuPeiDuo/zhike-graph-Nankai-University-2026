@@ -1,18 +1,18 @@
 <script setup>
-import { computed } from 'vue';
-import StatusBadge from './StatusBadge.vue';
-import { formatCredits } from '@/services/utils';
+import { computed } from "vue";
+import StatusBadge from "./StatusBadge.vue";
+import { formatCredits } from "@/services/utils";
 
 const props = defineProps({
   item: { type: Object, required: true }
 });
-const emit = defineEmits(['open']);
+const emit = defineEmits(["open"]);
 
 const borderClass = computed(() => {
-  if (props.item.status === 'mastered') return 'border-emerald-200/80';
-  if (props.item.status === 'in_progress') return 'border-blue-200/80';
-  if (props.item.status === 'failed') return 'border-rose-200/80';
-  return 'border-slate-200/80';
+  if (props.item.status === "mastered") return "border-emerald-200/80";
+  if (props.item.status === "in_progress") return "border-blue-200/80";
+  if (props.item.status === "failed") return "border-rose-200/80";
+  return "border-slate-200/80";
 });
 </script>
 
@@ -32,7 +32,7 @@ const borderClass = computed(() => {
             ? 'bg-blue-50 text-blue-600 border-blue-100'
             : 'bg-slate-50 text-slate-500 border-slate-200'
         "
-        >{{ item.required ? '必修' : '选修' }}</span
+        >{{ item.required ? "必修" : "选修" }}</span
       >
       <StatusBadge :status="item.status" kind="plan" size="xs" />
     </div>

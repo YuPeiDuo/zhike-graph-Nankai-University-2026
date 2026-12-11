@@ -1,15 +1,15 @@
 <script setup>
-import { formatCredits } from '@/services/utils';
-import { sumPlanCredits } from '@/services/courses';
-import { PLAN_STATUS_META } from '@/data/plan';
+import { formatCredits } from "@/services/utils";
+import { sumPlanCredits } from "@/services/courses";
+import { PLAN_STATUS_META } from "@/data/plan";
 
 defineProps({
   model: { type: Object, required: true }
 });
-const emit = defineEmits(['open']);
+const emit = defineEmits(["open"]);
 
 function doneCredits(module) {
-  return sumPlanCredits(module.courses.filter((c) => c.status === 'mastered'));
+  return sumPlanCredits(module.courses.filter((c) => c.status === "mastered"));
 }
 function statusMeta(status) {
   return PLAN_STATUS_META[status] || PLAN_STATUS_META.pending;
@@ -37,16 +37,23 @@ function statusMeta(status) {
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-bold text-slate-800">{{ module.name }}</span>
-                  <span v-if="module.kind" class="px-1.5 py-0.5 rounded text-[10px] bg-white border border-slate-200 text-slate-500">{{
-                    module.kind
-                  }}</span>
+                  <span
+                    v-if="module.kind"
+                    class="px-1.5 py-0.5 rounded text-[10px] bg-white border border-slate-200 text-slate-500"
+                    >{{ module.kind }}</span
+                  >
                 </div>
                 <div class="text-[11px] text-slate-500">
                   开设 {{ formatCredits(sumPlanCredits(module.courses)) }} 学分 · 应修
-                  <span class="font-semibold text-slate-800">{{ formatCredits(module.requiredCredits) }}</span> · 已修
-                  <span class="font-semibold" :class="doneCredits(module) ? 'text-emerald-600' : 'text-slate-400'">{{
-                    formatCredits(doneCredits(module))
+                  <span class="font-semibold text-slate-800">{{
+                    formatCredits(module.requiredCredits)
                   }}</span>
+                  · 已修
+                  <span
+                    class="font-semibold"
+                    :class="doneCredits(module) ? 'text-emerald-600' : 'text-slate-400'"
+                    >{{ formatCredits(doneCredits(module)) }}</span
+                  >
                 </div>
               </div>
             </td>
@@ -62,18 +69,22 @@ function statusMeta(status) {
               <div v-if="course.group" class="text-[10px] text-slate-400 mt-0.5">{{ course.group }}</div>
             </td>
             <td class="py-2 px-3 font-mono text-slate-500 whitespace-nowrap">
-              {{ course.code && course.code !== '—' ? course.code : '—' }}
+              {{ course.code && course.code !== "—" ? course.code : "—" }}
             </td>
             <td class="py-2 px-3 text-slate-600 whitespace-nowrap">{{ formatCredits(course.credits) }}</td>
-            <td class="py-2 px-3 text-slate-500 whitespace-nowrap">{{ course.semesterText || course.semester }}</td>
+            <td class="py-2 px-3 text-slate-500 whitespace-nowrap">
+              {{ course.semesterText || course.semester }}
+            </td>
             <td class="py-2 px-3 whitespace-nowrap">
               <span v-if="course.required" class="text-blue-600 font-medium">是</span>
               <span v-else class="text-slate-400">否</span>
             </td>
             <td class="py-2 px-3 whitespace-nowrap">
-              <span class="px-1.5 py-0.5 rounded text-[10px] border" :class="statusMeta(course.status).badge">{{
-                statusMeta(course.status).label
-              }}</span>
+              <span
+                class="px-1.5 py-0.5 rounded text-[10px] border"
+                :class="statusMeta(course.status).badge"
+                >{{ statusMeta(course.status).label }}</span
+              >
             </td>
             <td class="py-2 px-3 text-slate-500">{{ course.college }}</td>
           </tr>

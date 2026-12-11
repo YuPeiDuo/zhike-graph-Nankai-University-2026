@@ -1,8 +1,8 @@
 /** 智课图谱 · 本地存储（登录状态与按学号/专业隔离的学习记录） */
-import { clone } from './utils';
+import { clone } from "./utils";
 
-const USER_KEY = 'zhike_graph_user_v1';
-const PROFILE_PREFIX = 'zhike_graph_profile_v1';
+const USER_KEY = "zhike_graph_user_v1";
+const PROFILE_PREFIX = "zhike_graph_profile_v1";
 
 export function loadUser() {
   try {

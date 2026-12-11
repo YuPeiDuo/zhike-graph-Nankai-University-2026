@@ -1,11 +1,11 @@
 <script setup>
-import { computed, ref } from 'vue';
-import { RouterLink, useRouter } from 'vue-router';
-import { LogOut, Menu, Network } from 'lucide-vue-next';
-import { useUserStore } from '@/stores/user';
-import { useUiStore } from '@/stores/ui';
-import { useTaskStore } from '@/stores/tasks';
-import { useToast } from '@/composables/useToast';
+import { computed, ref } from "vue";
+import { RouterLink, useRouter } from "vue-router";
+import { LogOut, Menu, Network } from "lucide-vue-next";
+import { useUserStore } from "@/stores/user";
+import { useUiStore } from "@/stores/ui";
+import { useTaskStore } from "@/stores/tasks";
+import { useToast } from "@/composables/useToast";
 
 const user = useUserStore();
 const ui = useUiStore();
@@ -15,11 +15,11 @@ const { showToast } = useToast();
 
 const mobileOpen = ref(false);
 const links = [
-  { name: 'plan', label: '培养计划' },
-  { name: 'schedule', label: '我的课表' },
-  { name: 'search', label: '课程检索' },
-  { name: 'selection', label: '选课中心' },
-  { name: 'tasks', label: '任务提醒' }
+  { name: "plan", label: "培养计划" },
+  { name: "schedule", label: "我的课表" },
+  { name: "search", label: "课程检索" },
+  { name: "selection", label: "选课中心" },
+  { name: "tasks", label: "任务提醒" }
 ];
 
 const pendingTasks = computed(() => tasks.tasks.filter((t) => !t.done).length);
@@ -27,8 +27,8 @@ const pendingTasks = computed(() => tasks.tasks.filter((t) => !t.done).length);
 function logout() {
   ui.closeModals();
   user.logout();
-  showToast('已退出当前账号', 'info');
-  router.push({ name: 'login' });
+  showToast("已退出当前账号", "info");
+  router.push({ name: "login" });
 }
 </script>
 
@@ -64,7 +64,9 @@ function logout() {
       </nav>
 
       <div class="flex items-center gap-2">
-        <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-100 text-xs text-slate-700">
+        <div
+          class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-100 text-xs text-slate-700"
+        >
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span>{{ user.displayName }}</span>
         </div>
@@ -86,7 +88,10 @@ function logout() {
       </div>
     </div>
 
-    <div v-if="mobileOpen" class="md:hidden border-t border-slate-100 bg-white px-4 py-2 flex flex-wrap gap-1.5">
+    <div
+      v-if="mobileOpen"
+      class="md:hidden border-t border-slate-100 bg-white px-4 py-2 flex flex-wrap gap-1.5"
+    >
       <RouterLink
         v-for="link in links"
         :key="link.name"

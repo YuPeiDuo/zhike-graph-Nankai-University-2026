@@ -1,12 +1,12 @@
-import { defineStore } from 'pinia';
-import { loadUser, saveUser } from '@/services/storage';
+import { defineStore } from "pinia";
+import { loadUser, saveUser } from "@/services/storage";
 
 /** 当前登录用户与专业选择 */
-export const useUserStore = defineStore('user', {
+export const useUserStore = defineStore("user", {
   state: () => ({
-    name: '林知远',
-    studentId: '2024081201',
-    major: '软件工程',
+    name: "林知远",
+    studentId: "2024081201",
+    major: "软件工程",
     loggedIn: false
   }),
   getters: {
@@ -20,7 +20,7 @@ export const useUserStore = defineStore('user', {
     login({ studentId, major }) {
       this.studentId = studentId;
       this.major = major;
-      this.name = studentId === '2024081201' ? '林知远' : '演示学生';
+      this.name = studentId === "2024081201" ? "林知远" : "演示学生";
       this.loggedIn = true;
       saveUser(this.$state);
     },
