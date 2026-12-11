@@ -93,6 +93,9 @@ function drop(course) {
           <span class="text-xs text-slate-400">{{ current.length }} 门</span>
         </div>
         <div class="space-y-2.5">
+          <p v-if="!current.length" class="text-xs text-slate-400 py-6 text-center">
+            暂无在修课程，可从左侧「加入课表」
+          </p>
           <div
             v-for="course in current"
             :key="course.id"
@@ -131,6 +134,7 @@ function drop(course) {
           <span class="text-xs text-slate-400">{{ locked.length }} 门</span>
         </div>
         <div class="space-y-2.5">
+          <p v-if="!locked.length" class="text-xs text-slate-400 py-6 text-center">暂无未解锁课程</p>
           <div
             v-for="course in locked"
             :key="course.id"

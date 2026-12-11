@@ -42,11 +42,15 @@ watch(
           v-for="course in list"
           :key="course.id"
           :data-row-course="course.id"
-          class="cursor-pointer transition"
+          tabindex="0"
+          class="cursor-pointer transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400"
           :class="
             locatedId === course.id ? 'bg-amber-50 ring-1 ring-inset ring-amber-300' : 'hover:bg-blue-50/40'
           "
+          :aria-label="`查看课程：${course.name}`"
           @click="emit('open', course.id)"
+          @keydown.enter.prevent="emit('open', course.id)"
+          @keydown.space.prevent="emit('open', course.id)"
         >
           <td class="py-3 px-4 font-mono text-slate-600">{{ course.code }}</td>
           <td class="py-3 px-4">
