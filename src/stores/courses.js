@@ -5,7 +5,10 @@ import {
   setCourseStatus,
   dropCourse,
   addCustomCourse as createCustomCourse,
-  removeCustomCourse
+  removeCustomCourse,
+  updateCourseSchedule,
+  skipCourseWeek,
+  restoreCourseWeek
 } from "@/services/courses";
 import { loadProfile } from "@/services/storage";
 import { PLAN_STATUS_META } from "@/data/plan";
@@ -48,7 +51,10 @@ export const useCourseStore = defineStore("courses", {
               status: prev.status ?? item.status,
               score: prev.score ?? item.score,
               schedule: prev.schedule ?? item.schedule,
-              retakeScore: prev.retakeScore
+              retakeScore: prev.retakeScore,
+              weekStart: prev.weekStart ?? item.weekStart,
+              weekEnd: prev.weekEnd ?? item.weekEnd,
+              skipWeeks: prev.skipWeeks ?? item.skipWeeks ?? []
             };
           });
           // 保留用户自己添加的课程
@@ -86,6 +92,17 @@ export const useCourseStore = defineStore("courses", {
     },
     removeCustom(id) {
       return removeCustomCourse(this.courses, id);
+    },
+    updateSchedule(id, payload) {
+      const course = this.courseById(id);
+      if (!course) return "课程不存在";
+      return updateCourseSchedule(this.courses, useUserStore().major, course, payload);
+    },
+    skipWeek(id, week) {
+      return skipCourseWeek(this.courseById(id), week);
+    },
+    restoreWeek(id, week) {
+      return restoreCourseWeek(this.courseById(id), week);
     },
     setPlanStatus(code, status) {
       if (!Object.hasOwn(PLAN_STATUS_META, status)) return "无效状态";

@@ -1,15 +1,22 @@
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
+import { ChevronLeft, ChevronRight } from "lucide-vue-next";
 import { useCourseStore } from "@/stores/courses";
 import { useUserStore } from "@/stores/user";
 import { useUiStore } from "@/stores/ui";
 import { useCourseLocate } from "@/composables/useCourseLocate";
+import { useToast } from "@/composables/useToast";
+import ScheduleCourseModal from "@/components/ScheduleCourseModal.vue";
 
 const courseStore = useCourseStore();
 const user = useUserStore();
 const ui = useUiStore();
 const { locate } = useCourseLocate();
+const { showToast } = useToast();
 
+const WEEK_COUNT = 20;
+const currentWeek = ref(1);
+const editing = ref(null);
 const days = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
 const periods = Array.from({ length: 14 }, (_, index) => ({ p: index + 1 }));
 const blockColors = [
@@ -21,8 +28,26 @@ const blockColors = [
   "bg-cyan-50 border-cyan-300 text-cyan-900"
 ];
 
-const activeCourses = computed(() =>
+function inWeek(course, week) {
+  const start = Number(course.weekStart) || 1;
+  const end = Number(course.weekEnd) || 20;
+  if (week < start || week > end) return false;
+  return !(course.skipWeeks || []).includes(week);
+}
+
+const allInProgress = computed(() =>
   courseStore.courses.filter((c) => c.status === "in_progress" && c.majors.includes(user.major))
+);
+
+const activeCourses = computed(() => allInProgress.value.filter((c) => inWeek(c, currentWeek.value)));
+
+const removedThisWeek = computed(() =>
+  allInProgress.value.filter(
+    (c) =>
+      Number(c.weekStart || 1) <= currentWeek.value &&
+      currentWeek.value <= Number(c.weekEnd || 20) &&
+      (c.skipWeeks || []).includes(currentWeek.value)
+  )
 );
 
 const schedule = computed(() => {
@@ -61,6 +86,19 @@ function roomOf(course, slotRoom) {
 function examOf(course) {
   return courseStore.notes[course.id]?.exam || "待定";
 }
+
+function openCourseEditor(course) {
+  editing.value = { id: course.id, week: currentWeek.value };
+}
+
+function restoreWeek(course) {
+  const error = courseStore.restoreWeek(course.id, currentWeek.value);
+  if (error) {
+    showToast(error, "warn");
+    return;
+  }
+  showToast(`已恢复《${course.shortName}》第 ${currentWeek.value} 周`, "success");
+}
 </script>
 
 <template>
@@ -69,9 +107,50 @@ function examOf(course) {
       <div>
         <h1 class="text-xl font-bold text-slate-900">我的课表（2026-2027 学年第一学期）</h1>
         <p class="text-xs text-slate-500 mt-0.5">
-          点击课表中的课程可编辑教材/教室/考试/大作业备注，或反向定位至课程检索与树状图谱
+          点击课程可更改上课时间（对所有周生效）或在第
+          {{ currentWeek }} 周移除；点击右侧「编辑备注」可记录教材 / 考试 / 作业
         </p>
       </div>
+      <div class="flex items-center gap-1.5">
+        <button
+          class="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+          :disabled="currentWeek <= 1"
+          title="上一周"
+          @click="currentWeek = Math.max(1, currentWeek - 1)"
+        >
+          <ChevronLeft class="w-4 h-4" />
+        </button>
+        <select
+          v-model.number="currentWeek"
+          class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700"
+          aria-label="选择周数"
+        >
+          <option v-for="w in WEEK_COUNT" :key="w" :value="w">第 {{ w }} 周</option>
+        </select>
+        <button
+          class="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+          :disabled="currentWeek >= WEEK_COUNT"
+          title="下一周"
+          @click="currentWeek = Math.min(WEEK_COUNT, currentWeek + 1)"
+        >
+          <ChevronRight class="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+
+    <div
+      v-if="removedThisWeek.length"
+      class="flex flex-wrap items-center gap-2 text-xs bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2"
+    >
+      <span class="text-slate-500">第 {{ currentWeek }} 周已移除：</span>
+      <button
+        v-for="course in removedThisWeek"
+        :key="course.id"
+        class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:border-blue-300 hover:text-blue-600 transition"
+        @click="restoreWeek(course)"
+      >
+        恢复《{{ course.shortName }}》
+      </button>
     </div>
 
     <div class="grid grid-cols-1 xl:grid-cols-4 gap-4">
@@ -111,12 +190,18 @@ function examOf(course) {
                   :class="schedule.color[cell.course.id]"
                   role="button"
                   tabindex="0"
-                  @click="ui.openNote(cell.course.id)"
-                  @keydown.enter.prevent="ui.openNote(cell.course.id)"
+                  :title="`第 ${cell.course.weekStart || 1}-${cell.course.weekEnd || 20} 周`"
+                  @click="openCourseEditor(cell.course)"
+                  @keydown.enter.prevent="openCourseEditor(cell.course)"
                 >
                   <div>
                     <div class="font-bold leading-snug">{{ cell.course.shortName }}</div>
-                    <div class="text-[11px] opacity-80 mt-0.5">{{ roomOf(cell.course, cell.room) }}</div>
+                    <div class="text-[11px] opacity-80 mt-0.5">
+                      {{ roomOf(cell.course, cell.room) }}
+                    </div>
+                    <div class="text-[10px] opacity-70 mt-0.5">
+                      第 {{ cell.course.weekStart || 1 }}-{{ cell.course.weekEnd || 20 }} 周
+                    </div>
                   </div>
                   <div class="mt-2 flex items-center justify-between gap-1">
                     <span class="text-[10px] opacity-75">{{ cell.course.teacher }}</span>
@@ -131,16 +216,22 @@ function examOf(course) {
             </tr>
           </tbody>
         </table>
+        <div
+          v-if="!activeCourses.length"
+          class="px-4 py-6 text-center text-xs text-slate-400 border-t border-slate-100"
+        >
+          第 {{ currentWeek }} 周暂无课程
+        </div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-semibold text-slate-900">在修课程与学习备注</h2>
+          <h2 class="text-sm font-semibold text-slate-900">第 {{ currentWeek }} 周课程与学习备注</h2>
           <span class="text-xs text-slate-400">{{ activeCourses.length }} 门</span>
         </div>
         <div class="space-y-2.5 max-h-[540px] overflow-y-auto custom-scroll pr-1">
           <p v-if="!activeCourses.length" class="text-xs text-slate-400 py-8 text-center">
-            暂无在修课程，可在课程检索中自定义添加
+            第 {{ currentWeek }} 周暂无课程
           </p>
           <div
             v-for="course in activeCourses"
@@ -157,7 +248,10 @@ function examOf(course) {
               </button>
             </div>
             <div class="text-[11px] text-slate-500">
-              教室：{{ courseStore.notes[course.id]?.room || course.room }} · 考试：{{ examOf(course) }}
+              第 {{ course.weekStart || 1 }}-{{ course.weekEnd || 20 }} 周 · 教室：{{
+                courseStore.notes[course.id]?.room || course.room
+              }}
+              · 考试：{{ examOf(course) }}
             </div>
             <div v-if="courseStore.notes[course.id]?.book" class="text-[11px] text-slate-600">
               教材：{{ courseStore.notes[course.id].book }}
@@ -168,7 +262,13 @@ function examOf(course) {
             >
               {{ courseStore.notes[course.id].memo }}
             </div>
-            <div class="flex items-center gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                class="px-2 py-1 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 text-[11px] font-medium"
+                @click="openCourseEditor(course)"
+              >
+                更改时间
+              </button>
               <button
                 class="px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[11px] font-medium"
                 @click="locate(course.id, 'graph')"
@@ -186,5 +286,12 @@ function examOf(course) {
         </div>
       </div>
     </div>
+
+    <ScheduleCourseModal
+      v-if="editing"
+      :course-id="editing.id"
+      :week="editing.week"
+      @close="editing = null"
+    />
   </div>
 </template>

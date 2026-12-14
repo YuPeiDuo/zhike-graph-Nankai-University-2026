@@ -40,13 +40,23 @@ export function recomputeUnlocks(courses) {
   });
 }
 
-/** 找出与目标课程时间冲突的在修课程 */
+/** 判断两门课程的周数范围是否有重叠 */
+export function weeksOverlap(a, b) {
+  const aStart = Number(a.weekStart) || 1;
+  const aEnd = Number(a.weekEnd) || 20;
+  const bStart = Number(b.weekStart) || 1;
+  const bEnd = Number(b.weekEnd) || 20;
+  return Math.max(aStart, bStart) <= Math.min(aEnd, bEnd);
+}
+
+/** 找出与目标课程时间冲突的在修课程（时间段重叠且周数范围重叠） */
 export function findScheduleConflict(courses, major, course, slots = course.schedule || []) {
   return courses.find(
     (other) =>
       other.id !== course.id &&
       other.status === "in_progress" &&
       other.majors.includes(major) &&
+      weeksOverlap(other, course) &&
       (other.schedule || []).some((a) =>
         slots.some((b) => a.day === b.day && a.start < b.start + b.span && b.start < a.start + a.span)
       )
@@ -432,6 +442,65 @@ const CUSTOM_CATEGORY_MAP = {
 
 const CUSTOM_STATUS_SET = new Set(["mastered", "in_progress", "pending", "failed"]);
 
+/** 校验周数范围（第 1-20 周） */
+export function normalizeWeeks(weekStart, weekEnd) {
+  const start = Number(weekStart);
+  const end = Number(weekEnd);
+  if (!Number.isInteger(start) || !Number.isInteger(end)) {
+    return { error: "请填写起始周和结束周", weekStart: 1, weekEnd: 16 };
+  }
+  if (start < 1 || start > 20 || end < 1 || end > 20) {
+    return { error: "周数需在第 1 周到第 20 周之间", weekStart: 1, weekEnd: 16 };
+  }
+  if (start > end) {
+    return { error: "起始周不能晚于结束周", weekStart: 1, weekEnd: 16 };
+  }
+  return { error: "", weekStart: start, weekEnd: end };
+}
+
+/** 校验上课时间段列表：格式、节次范围、时间段之间不能重叠 */
+export function normalizeSlots(slots) {
+  if (!Array.isArray(slots) || !slots.length) {
+    return { error: "请至少填写一个上课时间段", slots: [] };
+  }
+  const cleaned = [];
+  for (const slot of slots) {
+    const day = Number(slot.day);
+    const start = Number(slot.start);
+    const span = Number(slot.span) || 1;
+    if (!day || !start) return { error: "请填写完整的上课时间", slots: [] };
+    if (day < 1 || day > 7) return { error: "上课星期无效", slots: [] };
+    if (start < 1 || start > 14 || start + span - 1 > 14) {
+      return { error: "上课节次超出课表范围", slots: [] };
+    }
+    cleaned.push({ day, start, span });
+  }
+  for (let i = 0; i < cleaned.length; i += 1) {
+    for (let j = i + 1; j < cleaned.length; j += 1) {
+      const a = cleaned[i];
+      const b = cleaned[j];
+      if (a.day === b.day && a.start < b.start + b.span && b.start < a.start + a.span) {
+        return { error: "同一课程的时间段之间有重叠", slots: [] };
+      }
+    }
+  }
+  return { error: "", slots: cleaned };
+}
+
+/** 找出与给定时间段冲突的课程（支持多个时间段，逐段检查） */
+function findSlotsConflict(courses, major, target, slots) {
+  for (const slot of slots) {
+    const conflict = findScheduleConflict(
+      courses,
+      major,
+      { id: target.id, weekStart: target.weekStart, weekEnd: target.weekEnd },
+      [slot]
+    );
+    if (conflict) return conflict;
+  }
+  return null;
+}
+
 /** 创建一门自定义课程；返回 { error, course } */
 export function addCustomCourse(courses, major, payload = {}) {
   const name = String(payload.name || "").trim();
@@ -445,15 +514,35 @@ export function addCustomCourse(courses, major, payload = {}) {
 
   if (!CUSTOM_STATUS_SET.has(payload.status)) return { error: "请选择修读状态", course: null };
 
+  const weeks = normalizeWeeks(payload.weekStart ?? 1, payload.weekEnd ?? 16);
+  if (weeks.error) return { error: weeks.error, course: null };
+
+  const hasSlotPayload =
+    Array.isArray(payload.slots) && payload.slots.length > 0
+      ? true
+      : payload.day != null && payload.start != null;
+  const slotsInput = Array.isArray(payload.slots)
+    ? payload.slots
+    : hasSlotPayload
+      ? [{ day: payload.day, start: payload.start, span: payload.span }]
+      : [];
+
   let schedule = [];
+  if (slotsInput.length) {
+    const checked = normalizeSlots(slotsInput);
+    if (checked.error) return { error: checked.error, course: null };
+    schedule = checked.slots;
+  }
+  if (payload.status === "in_progress" && !schedule.length) {
+    return { error: "在修课程需要指定上课时间", course: null };
+  }
   if (payload.status === "in_progress") {
-    const day = Number(payload.day);
-    const start = Number(payload.start);
-    const span = Number(payload.span) || 1;
-    if (!day || !start) return { error: "在修课程需要指定上课时间", course: null };
-    if (start + span - 1 > 14) return { error: "上课节次超出课表范围", course: null };
-    schedule = [{ day, start, span }];
-    const conflict = findScheduleConflict(courses, major, { id: "__new_custom__", schedule }, schedule);
+    const conflict = findSlotsConflict(
+      courses,
+      major,
+      { id: "__new_custom__", weekStart: weeks.weekStart, weekEnd: weeks.weekEnd },
+      schedule
+    );
     if (conflict) return { error: `与《${conflict.shortName}》上课时间冲突，创建失败`, course: null };
   }
 
@@ -481,10 +570,55 @@ export function addCustomCourse(courses, major, payload = {}) {
     row: 0,
     room: "自定义",
     schedule,
+    weekStart: weeks.weekStart,
+    weekEnd: weeks.weekEnd,
+    skipWeeks: [],
     desc: "课程检索中手动添加的自定义课程，仅用于本机演示。"
   };
   courses.push(course);
   return { error: "", course };
+}
+
+/** 修改一门在修课程的上课时间与周数（对所有周生效）；返回空字符串表示成功 */
+export function updateCourseSchedule(courses, major, course, payload = {}) {
+  if (!course) return "课程不存在";
+  const weeks = normalizeWeeks(payload.weekStart, payload.weekEnd);
+  if (weeks.error) return weeks.error;
+  const checked = normalizeSlots(payload.slots);
+  if (checked.error) return checked.error;
+  if (course.status === "in_progress") {
+    const conflict = findSlotsConflict(
+      courses,
+      major,
+      { id: course.id, weekStart: weeks.weekStart, weekEnd: weeks.weekEnd },
+      checked.slots
+    );
+    if (conflict) return `与《${conflict.shortName}》上课时间冲突`;
+  }
+  course.schedule = checked.slots;
+  course.weekStart = weeks.weekStart;
+  course.weekEnd = weeks.weekEnd;
+  course.skipWeeks = (course.skipWeeks || []).filter(
+    (week) => week >= weeks.weekStart && week <= weeks.weekEnd
+  );
+  return "";
+}
+
+/** 在某一周移除课程（只影响这一周） */
+export function skipCourseWeek(course, week) {
+  if (!course) return "课程不存在";
+  if (!Array.isArray(course.skipWeeks)) course.skipWeeks = [];
+  if (!course.skipWeeks.includes(week)) course.skipWeeks.push(week);
+  return "";
+}
+
+/** 恢复某一周被移除的课程 */
+export function restoreCourseWeek(course, week) {
+  if (!course) return "课程不存在";
+  if (Array.isArray(course.skipWeeks)) {
+    course.skipWeeks = course.skipWeeks.filter((item) => item !== week);
+  }
+  return "";
 }
 
 /** 删除自定义课程 */

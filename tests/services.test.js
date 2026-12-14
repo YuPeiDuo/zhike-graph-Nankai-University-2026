@@ -10,7 +10,10 @@ import {
   buildCurriculumGraph,
   getPlanSummary,
   addCustomCourse,
-  removeCustomCourse
+  removeCustomCourse,
+  updateCourseSchedule,
+  skipCourseWeek,
+  restoreCourseWeek
 } from "@/services/courses";
 import { computeCurriculumLayout } from "@/services/graphLayout";
 import { addTask, getTaskSummary } from "@/services/tasks";
@@ -156,6 +159,78 @@ describe("自定义课程", () => {
     expect(courses).toHaveLength(22);
   });
 
+  it("支持多个上课时间段和周数范围", () => {
+    const courses = fresh();
+    const result = addCustomCourse(courses, "软件工程", {
+      name: "多时段课程",
+      categoryKey: "majorElective",
+      status: "in_progress",
+      credits: 2,
+      slots: [
+        { day: 2, start: 5, span: 2 },
+        { day: 4, start: 7, span: 2 }
+      ],
+      weekStart: 2,
+      weekEnd: 12
+    });
+    expect(result.error).toBe("");
+    expect(result.course.schedule).toEqual([
+      { day: 2, start: 5, span: 2 },
+      { day: 4, start: 7, span: 2 }
+    ]);
+    expect(result.course.weekStart).toBe(2);
+    expect(result.course.weekEnd).toBe(12);
+    expect(result.course.skipWeeks).toEqual([]);
+  });
+
+  it("同一课程的时间段互相重叠时创建失败", () => {
+    const courses = fresh();
+    const result = addCustomCourse(courses, "软件工程", {
+      name: "重叠课程",
+      categoryKey: "majorElective",
+      status: "in_progress",
+      credits: 2,
+      slots: [
+        { day: 1, start: 1, span: 2 },
+        { day: 1, start: 2, span: 2 }
+      ]
+    });
+    expect(result.error).toContain("重叠");
+    expect(courses).toHaveLength(22);
+  });
+
+  it("周数范围不合法时创建失败", () => {
+    const courses = fresh();
+    const base = {
+      name: "周数测试",
+      categoryKey: "majorElective",
+      status: "pending",
+      credits: 1
+    };
+    expect(addCustomCourse(courses, "软件工程", { ...base, weekStart: 10, weekEnd: 5 }).error).toContain(
+      "起始周"
+    );
+    expect(addCustomCourse(courses, "软件工程", { ...base, weekStart: 0, weekEnd: 8 }).error).toContain(
+      "第 1 周"
+    );
+    expect(courses).toHaveLength(22);
+  });
+
+  it("周数没有交集时同一时间不算冲突", () => {
+    const courses = fresh();
+    const result = addCustomCourse(courses, "软件工程", {
+      name: "后期课程",
+      categoryKey: "majorElective",
+      status: "in_progress",
+      credits: 2,
+      slots: [{ day: 3, start: 7, span: 2 }],
+      weekStart: 17,
+      weekEnd: 20
+    });
+    expect(result.error).toBe("");
+    expect(result.course.weekStart).toBe(17);
+  });
+
   it("未修状态的自定义课程也可以创建", () => {
     const courses = fresh();
     const result = addCustomCourse(courses, "软件工程", {
@@ -167,6 +242,40 @@ describe("自定义课程", () => {
     expect(result.error).toBe("");
     expect(result.course.status).toBe("pending");
     expect(result.course.schedule).toEqual([]);
+  });
+});
+
+describe("课表时间管理", () => {
+  it("更改上课时间对所有周生效，并校验时间冲突", () => {
+    const courses = fresh();
+    const course = byId(courses, "SE202");
+    expect(
+      updateCourseSchedule(courses, "软件工程", course, {
+        slots: [{ day: 1, start: 1, span: 2 }],
+        weekStart: 1,
+        weekEnd: 16
+      })
+    ).toBe("");
+    expect(course.schedule).toEqual([{ day: 1, start: 1, span: 2 }]);
+
+    const message = updateCourseSchedule(courses, "软件工程", course, {
+      slots: [{ day: 3, start: 7, span: 2 }],
+      weekStart: 1,
+      weekEnd: 16
+    });
+    expect(message).toContain("时间冲突");
+    expect(course.schedule).toEqual([{ day: 1, start: 1, span: 2 }]);
+  });
+
+  it("在本周移除只影响该周，且可以恢复", () => {
+    const courses = fresh();
+    const course = byId(courses, "SE202");
+    expect(skipCourseWeek(course, 5)).toBe("");
+    expect(course.skipWeeks).toEqual([5]);
+    expect(skipCourseWeek(course, 5)).toBe("");
+    expect(course.skipWeeks).toEqual([5]);
+    expect(restoreCourseWeek(course, 5)).toBe("");
+    expect(course.skipWeeks).toEqual([]);
   });
 });
 

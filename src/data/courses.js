@@ -27,6 +27,9 @@ export const INITIAL_COURSES = [
     row: 0,
     schedule: [],
     room: "软件楼 201",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "系统学习 C++ 语法、指针、内存管理与面向对象编程思想，是数据结构与系统类课程的核心基石。"
   },
   {
@@ -51,6 +54,9 @@ export const INITIAL_COURSES = [
     row: 1,
     schedule: [],
     room: "软件楼 305",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "掌握 Python 语言基础、常用标准库与数据处理能力，为机器学习和快速原型开发打下基础。"
   },
   {
@@ -75,6 +81,9 @@ export const INITIAL_COURSES = [
     row: 2,
     schedule: [],
     room: "理科楼 A102",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "微积分、极限、微分方程与多元函数分析，为概率论、离散数学和算法复杂度分析提供数学工具。"
   },
   {
@@ -99,6 +108,9 @@ export const INITIAL_COURSES = [
     row: 3,
     schedule: [],
     room: "理科楼 B204",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "矩阵运算、线性空间、特征值与特征向量，是图形学、机器学习和深度学习的必备数学基础。"
   },
   {
@@ -123,6 +135,9 @@ export const INITIAL_COURSES = [
     row: 4,
     schedule: [],
     room: "外语楼 402",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "培养学术英语阅读、技术文档理解与口语表达能力。"
   },
   {
@@ -147,6 +162,9 @@ export const INITIAL_COURSES = [
     row: 5,
     schedule: [{ day: 1, start: 3, span: 2, room: "津南公教楼C区401" }],
     room: "津南公教楼C区401",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "通识必修课程，系统梳理中国近现代历史发展脉络与重要历史节点。"
   },
   {
@@ -171,6 +189,9 @@ export const INITIAL_COURSES = [
     row: 0,
     schedule: [],
     room: "软件楼 208",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "面向对象进阶、集合框架、异常处理与多线程编程，衔接企业级软件工程与 Web 开发。"
   },
   {
@@ -198,6 +219,9 @@ export const INITIAL_COURSES = [
       { day: 2, start: 7, span: 2, room: "津南实验楼A区205" }
     ],
     room: "津南公教楼C区302 / 实验楼A区205",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "线性表、栈队列、树、图、查找与排序算法，几乎所有核心专业课的直接先修基础。"
   },
   {
@@ -225,6 +249,9 @@ export const INITIAL_COURSES = [
       { day: 5, start: 7, span: 2, room: "津南公教楼C区219" }
     ],
     room: "津南公教楼C区318 / C区219",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "命题逻辑、谓词逻辑、集合关系、图论与代数系统，构建计算机理论思维与算法证明能力。"
   },
   {
@@ -249,6 +276,9 @@ export const INITIAL_COURSES = [
     row: 3,
     schedule: [],
     room: "理科楼 A205",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "随机变量、概率分布、大数定律与参数估计。当前成绩未通过，需尽快重修巩固以解锁机器学习。"
   },
   {
@@ -273,6 +303,9 @@ export const INITIAL_COURSES = [
     row: 0,
     schedule: [{ day: 5, start: 3, span: 2, room: "津南实验楼A区210" }],
     room: "津南实验楼A区210",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "HTML5、CSS3、现代 JavaScript、组件化开发与数据可视化实战。"
   },
   {
@@ -297,6 +330,9 @@ export const INITIAL_COURSES = [
     row: 1,
     schedule: [],
     room: "—",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "关系代数、SQL 查询优化、事务并发控制与索引存储结构。需先完成数据结构后解锁。"
   },
   {
@@ -321,6 +357,9 @@ export const INITIAL_COURSES = [
     row: 2,
     schedule: [],
     room: "—",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "进程调度、死锁处理、虚拟内存管理与文件系统设计原理。需先完成数据结构后解锁。"
   },
   {
@@ -345,6 +384,9 @@ export const INITIAL_COURSES = [
     row: 3,
     schedule: [],
     room: "—",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "分治、动态规划、贪心、回溯与图算法复杂度分析。需先完成数据结构与离散数学后解锁。"
   },
   {
@@ -369,6 +411,9 @@ export const INITIAL_COURSES = [
     row: 0,
     schedule: [],
     room: "—",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "软件生命周期、需求工程、敏捷开发、UML 建模与软件测试规范。需先完成数据结构后解锁。"
   },
   {
@@ -393,6 +438,9 @@ export const INITIAL_COURSES = [
     row: 1,
     schedule: [{ day: 3, start: 6, span: 2 }],
     room: "信息楼 405",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "TCP/IP 协议栈、路由转发、HTTP/HTTPS 与网络安全基础。需完成操作系统后解锁。"
   },
   {
@@ -417,6 +465,9 @@ export const INITIAL_COURSES = [
     row: 2,
     schedule: [{ day: 5, start: 3, span: 2 }],
     room: "信息楼 502",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "词法分析、语法分析、中间代码生成与优化。需先掌握操作系统与算法设计。"
   },
   {
@@ -441,6 +492,9 @@ export const INITIAL_COURSES = [
     row: 3,
     schedule: [{ day: 4, start: 8, span: 2 }],
     room: "智算楼 301",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "监督学习、无监督学习、回归分类与集成模型。因先修课程《概率论》需巩固，当前尚未解锁。"
   },
   {
@@ -465,6 +519,9 @@ export const INITIAL_COURSES = [
     row: 4,
     schedule: [{ day: 1, start: 9, span: 2, room: "津南公教楼C区219" }],
     room: "津南公教楼C区219",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "人工智能基本概念、搜索与推理、机器学习与智能应用导论。"
   },
   {
@@ -492,6 +549,9 @@ export const INITIAL_COURSES = [
       { day: 3, start: 11, span: 2, room: "津南实验楼A区203" }
     ],
     room: "津南公教楼C区219 / 实验楼A区203",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "Python 语言进阶、数据处理、常用库与工程实践。"
   },
   {
@@ -516,6 +576,9 @@ export const INITIAL_COURSES = [
     row: 5,
     schedule: [{ day: 4, start: 3, span: 2, room: "津南实验楼A区205" }],
     room: "津南实验楼A区205",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "高级语言编程综合实训，围绕课程项目完成需求、实现与验收。"
   },
   {
@@ -540,6 +603,9 @@ export const INITIAL_COURSES = [
     row: 5,
     schedule: [{ day: 2, start: 9, span: 2, room: "津南公教楼B区402" }],
     room: "津南公教楼B区402",
+    weekStart: 1,
+    weekEnd: 16,
+    skipWeeks: [],
     desc: "哲学基本问题、主要流派与论证方法，培养批判性思维与表达能力。"
   }
 ];
