@@ -2,6 +2,8 @@
  * 智课图谱 · 认证接口
  * 既作为 Vite 开发/预览服务器的中间件，也可被独立服务器 server/index.mjs 复用。
  */
+import { defaultProfilesFile } from "./profile.js";
+import { emptyProfile, loadProfiles, saveProfiles, sanitizeProfile } from "./profile.js";
 import {
   loadUsers,
   saveUsers,
@@ -13,7 +15,7 @@ import {
   defaultUsersFile
 } from "./auth.js";
 
-const MAX_BODY_BYTES = 1024 * 1024;
+const MAX_BODY_BYTES = 4 * 1024 * 1024;
 
 function sendJson(res, status, payload) {
   res.statusCode = status;
@@ -48,6 +50,10 @@ function readJsonBody(req) {
 
 function usersFile() {
   return process.env.ZHIKE_USERS_FILE || defaultUsersFile();
+}
+
+function profileFile() {
+  return process.env.ZHIKE_PROFILES_FILE || defaultProfilesFile();
 }
 
 function readToken(req) {
@@ -113,6 +119,35 @@ export async function handleApi(req, res) {
       return;
     }
     sendJson(res, 200, { user: publicUser(user) });
+    return;
+  }
+
+  if (req.method === "GET" && pathname === "/api/profile") {
+    const payload = verifyToken(readToken(req));
+    if (!payload) {
+      sendJson(res, 401, { error: "登录已失效，请重新登录" });
+      return;
+    }
+    const profiles = loadProfiles(profileFile());
+    sendJson(res, 200, { profile: profiles[payload.studentId] || emptyProfile() });
+    return;
+  }
+
+  if (req.method === "PUT" && pathname === "/api/profile") {
+    const payload = verifyToken(readToken(req));
+    if (!payload) {
+      sendJson(res, 401, { error: "登录已失效，请重新登录" });
+      return;
+    }
+    const body = await readJsonBody(req);
+    if (!body) {
+      sendJson(res, 400, { error: "请求格式错误" });
+      return;
+    }
+    const profiles = loadProfiles(profileFile());
+    profiles[payload.studentId] = sanitizeProfile(body);
+    saveProfiles(profiles, profileFile());
+    sendJson(res, 200, { ok: true });
     return;
   }
 

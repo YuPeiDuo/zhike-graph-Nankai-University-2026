@@ -33,7 +33,7 @@ export function saveUsers(users, file = defaultUsersFile()) {
 
 /** 对外返回的用户信息（不包含密码哈希） */
 export function publicUser(user) {
-  return { name: user.name, studentId: user.studentId };
+  return { name: user.name, studentId: user.studentId, major: user.major || "" };
 }
 
 export function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
@@ -50,11 +50,14 @@ export function verifyPassword(password, salt, hash) {
 /** 注册校验；成功时把用户写入 users 数组 */
 export function registerUser(users, payload = {}) {
   const name = String(payload.name ?? "").trim();
+  const major = String(payload.major ?? "").trim();
   const studentId = String(payload.studentId ?? "").trim();
   const password = String(payload.password ?? "");
   const confirmPassword = String(payload.confirmPassword ?? "");
 
   if (!name) return { error: "请输入姓名", user: null };
+  if (!major) return { error: "请输入专业", user: null };
+  if (major.length > 30) return { error: "专业名称不能超过 30 个字符", user: null };
   if (name.length > 20) return { error: "姓名不能超过 20 个字符", user: null };
   if (!STUDENT_ID_PATTERN.test(studentId)) return { error: "请输入 7 位数字学号", user: null };
   if (!password) return { error: "请输入密码", user: null };
@@ -68,6 +71,7 @@ export function registerUser(users, payload = {}) {
   const { salt, hash } = hashPassword(password);
   users.push({
     name,
+    major,
     studentId,
     salt,
     hash,

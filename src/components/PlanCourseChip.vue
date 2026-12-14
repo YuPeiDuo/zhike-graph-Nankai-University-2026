@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import StatusBadge from "./StatusBadge.vue";
 import { formatCredits } from "@/services/utils";
+import { getModuleLabel } from "@/services/courses";
 
 const props = defineProps({
   item: { type: Object, required: true }
@@ -20,7 +21,7 @@ const borderClass = computed(() => {
   <button
     class="text-left w-[184px] px-2.5 py-2 rounded-lg bg-white border hover:border-blue-400 hover:shadow-xs transition"
     :class="borderClass"
-    :title="item.note ? `${item.name} · ${item.note}` : item.name"
+    :title="item.teacher ? `${item.name} · ${item.teacher}` : item.name"
     @click="emit('open', item)"
   >
     <div class="text-[11px] font-semibold text-slate-800 leading-[15px] line-clamp-2">{{ item.name }}</div>
@@ -38,7 +39,7 @@ const borderClass = computed(() => {
     </div>
     <div class="text-[10px] text-slate-400 mt-1 truncate">
       <template v-if="item.code && item.code !== '—'">{{ item.code }} · </template>
-      {{ formatCredits(item.credits) }} 学分<template v-if="item.term === '夏'"> · 夏季</template>
+      {{ formatCredits(item.credits) }} 学分 · {{ getModuleLabel(item) }}
     </div>
   </button>
 </template>

@@ -1,42 +1,34 @@
 import { defineStore } from "pinia";
-import { INITIAL_TASKS } from "@/data/courses";
 import { addTask } from "@/services/tasks";
-import { loadProfile } from "@/services/storage";
-import { clone } from "@/services/utils";
-import { useUserStore } from "./user";
 import { useCourseStore } from "./courses";
 
-/** 课程任务提醒 */
+/** 课程任务提醒（随账号档案保存，初始为空） */
 export const useTaskStore = defineStore("tasks", {
   state: () => ({
-    tasks: clone(INITIAL_TASKS)
+    tasks: []
   }),
   getters: {
-    pendingCount: (state) => state.tasks.filter((t) => !t.done).length
+    pendingCount: (state) => state.tasks.filter((task) => !task.done).length
   },
   actions: {
     reset() {
-      this.tasks = clone(INITIAL_TASKS);
+      this.tasks = [];
     },
-    loadForProfile() {
-      const user = useUserStore();
-      const courseStore = useCourseStore();
-      const data = loadProfile(user.studentId, user.major);
-      const list = data && Array.isArray(data.tasks) ? data.tasks : clone(INITIAL_TASKS);
-      // 过滤掉关联课程已被删除的旧任务
-      const validIds = new Set(courseStore.courses.map((c) => c.id));
-      this.tasks = list.filter((task) => validIds.has(task.courseId));
+    apply(tasks) {
+      this.tasks = Array.isArray(tasks) ? tasks : [];
     },
     add(payload) {
-      const courses = useCourseStore().courses;
-      return addTask(this.tasks, courses, payload);
+      return addTask(this.tasks, useCourseStore().courses, payload);
     },
     toggle(id) {
-      const task = this.tasks.find((t) => t.id === id);
+      const task = this.tasks.find((item) => item.id === id);
       if (task) task.done = !task.done;
     },
     remove(id) {
-      this.tasks = this.tasks.filter((t) => t.id !== id);
+      this.tasks = this.tasks.filter((task) => task.id !== id);
+    },
+    removeByCourse(courseId) {
+      this.tasks = this.tasks.filter((task) => task.courseId !== courseId);
     }
   }
 });

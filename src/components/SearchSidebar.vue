@@ -65,7 +65,7 @@ function toggleGroup(group, checked) {
             >
               <Check class="w-2.5 h-2.5" />
             </span>
-            <span>已修（绿色实心）</span>
+            <span>已修（绿色圆圈白色对勾）</span>
           </div>
           <div class="flex items-center gap-2">
             <span class="w-3.5 h-3.5 rounded-full bg-blue-500 inline-block"></span>
@@ -79,15 +79,10 @@ function toggleGroup(group, checked) {
             <span class="w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-300 inline-block"></span>
             <span>未修（白色节点）</span>
           </div>
-          <div class="flex items-center gap-2">
-            <span
-              class="w-3.5 h-3.5 rounded-full border-2 border-dashed border-slate-400 inline-block"
-            ></span>
-            <span>通识 / 思政课程（虚线边框）</span>
-          </div>
         </div>
         <p class="text-[11px] text-slate-400 leading-relaxed pt-1">
-          图谱按 8 个学期分列，箭头表示课程之间的先修关系；下方单独一条路径展示通识与思政课程，互不连边。点击任意课程可查看先修、后续并切换状态。
+          图谱按 8
+          个学期分列，所有课程都放在对应学期的最后一个位置；箭头表示先修关系。点击课程即可修改先修关系与课程信息。
         </p>
       </div>
     </template>
@@ -146,9 +141,9 @@ function toggleGroup(group, checked) {
           v-model="sortBy"
           class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs"
         >
-          <option value="code">按课程编号</option>
+          <option value="code">按课程代码</option>
           <option value="name">按名称首字母</option>
-          <option value="college">按开课学院</option>
+          <option value="module">按课程类型</option>
           <option value="semester">按开课学期</option>
         </select>
       </div>

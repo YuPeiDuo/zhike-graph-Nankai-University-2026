@@ -5,11 +5,13 @@ import { LogOut, Menu, Network } from "lucide-vue-next";
 import { useUserStore } from "@/stores/user";
 import { useUiStore } from "@/stores/ui";
 import { useTaskStore } from "@/stores/tasks";
+import { useCourseStore } from "@/stores/courses";
 import { useToast } from "@/composables/useToast";
 
 const user = useUserStore();
 const ui = useUiStore();
 const tasks = useTaskStore();
+const courseStore = useCourseStore();
 const router = useRouter();
 const { showToast } = useToast();
 
@@ -26,6 +28,8 @@ const pendingTasks = computed(() => tasks.tasks.filter((t) => !t.done).length);
 async function logout() {
   ui.closeModals();
   await user.logout();
+  courseStore.reset();
+  tasks.reset();
   showToast("已退出当前账号", "info");
   router.push({ name: "login" });
 }

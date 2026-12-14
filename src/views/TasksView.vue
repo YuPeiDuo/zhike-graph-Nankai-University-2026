@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive } from "vue";
+import { computed, reactive, watch } from "vue";
 import { Trash2 } from "lucide-vue-next";
 import { useTaskStore } from "@/stores/tasks";
 import { useCourseStore } from "@/stores/courses";
@@ -10,7 +10,7 @@ import { useToast } from "@/composables/useToast";
 
 const taskStore = useTaskStore();
 const courseStore = useCourseStore();
-const courseOptions = computed(() => courseStore.courses.filter((c) => !c.custom));
+const courseOptions = computed(() => courseStore.courses);
 const ui = useUiStore();
 const { showToast } = useToast();
 
@@ -28,6 +28,16 @@ const form = reactive({
   priority: "medium",
   note: ""
 });
+
+watch(
+  courseOptions,
+  (list) => {
+    if (!list.some((course) => course.id === form.courseId)) {
+      form.courseId = list[0]?.id || "";
+    }
+  },
+  { immediate: true }
+);
 
 const summary = computed(() =>
   getTaskSummary(taskStore.tasks, { courseFilter: ui.taskCourseFilter, filter: ui.taskFilter })
@@ -102,12 +112,17 @@ function remove(task) {
           <select
             id="task-course-id"
             v-model="form.courseId"
-            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+            :disabled="!courseOptions.length"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white disabled:bg-slate-50"
           >
+            <option v-if="!courseOptions.length" value="">暂无课程，请先添加课程</option>
             <option v-for="course in courseOptions" :key="course.id" :value="course.id">
               {{ course.code }} · {{ course.shortName }}
             </option>
           </select>
+          <p v-if="!courseOptions.length" class="mt-1 text-[11px] text-amber-600">
+            关联课程必须选择已有课程，请先到「课程检索」或「培养计划」中添加课程。
+          </p>
         </div>
         <div>
           <label class="block text-xs text-slate-500 mb-1" for="task-title">任务内容</label>
@@ -156,7 +171,8 @@ function remove(task) {
         </div>
         <button
           type="submit"
-          class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition"
+          :disabled="!courseOptions.length"
+          class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold transition"
         >
           添加提醒
         </button>

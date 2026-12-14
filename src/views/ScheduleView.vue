@@ -1,15 +1,13 @@
 <script setup>
 import { computed, ref } from "vue";
-import { ChevronLeft, ChevronRight } from "lucide-vue-next";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-vue-next";
 import { useCourseStore } from "@/stores/courses";
-import { useUserStore } from "@/stores/user";
 import { useUiStore } from "@/stores/ui";
 import { useCourseLocate } from "@/composables/useCourseLocate";
 import { useToast } from "@/composables/useToast";
 import ScheduleCourseModal from "@/components/ScheduleCourseModal.vue";
 
 const courseStore = useCourseStore();
-const user = useUserStore();
 const ui = useUiStore();
 const { locate } = useCourseLocate();
 const { showToast } = useToast();
@@ -35,9 +33,7 @@ function inWeek(course, week) {
   return !(course.skipWeeks || []).includes(week);
 }
 
-const allInProgress = computed(() =>
-  courseStore.courses.filter((c) => c.status === "in_progress" && c.majors.includes(user.major))
-);
+const allInProgress = computed(() => courseStore.courses.filter((c) => c.status === "in_progress"));
 
 const activeCourses = computed(() => allInProgress.value.filter((c) => inWeek(c, currentWeek.value)));
 
@@ -80,7 +76,7 @@ const schedule = computed(() => {
 
 function roomOf(course, slotRoom) {
   const note = courseStore.notes[course.id];
-  return (note && note.room) || slotRoom || course.room;
+  return (note && note.room) || slotRoom || course.room || "未填教室";
 }
 
 function examOf(course) {
@@ -111,30 +107,39 @@ function restoreWeek(course) {
           {{ currentWeek }} 周移除；点击右侧「编辑备注」可记录教材 / 考试 / 作业
         </p>
       </div>
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-2">
         <button
-          class="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
-          :disabled="currentWeek <= 1"
-          title="上一周"
-          @click="currentWeek = Math.max(1, currentWeek - 1)"
+          class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium flex items-center gap-1.5"
+          @click="ui.openNewCourse()"
         >
-          <ChevronLeft class="w-4 h-4" />
+          <Plus class="w-3.5 h-3.5" />
+          添加课程
         </button>
-        <select
-          v-model.number="currentWeek"
-          class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700"
-          aria-label="选择周数"
-        >
-          <option v-for="w in WEEK_COUNT" :key="w" :value="w">第 {{ w }} 周</option>
-        </select>
-        <button
-          class="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
-          :disabled="currentWeek >= WEEK_COUNT"
-          title="下一周"
-          @click="currentWeek = Math.min(WEEK_COUNT, currentWeek + 1)"
-        >
-          <ChevronRight class="w-4 h-4" />
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button
+            class="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+            :disabled="currentWeek <= 1"
+            title="上一周"
+            @click="currentWeek = Math.max(1, currentWeek - 1)"
+          >
+            <ChevronLeft class="w-4 h-4" />
+          </button>
+          <select
+            v-model.number="currentWeek"
+            class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700"
+            aria-label="选择周数"
+          >
+            <option v-for="w in WEEK_COUNT" :key="w" :value="w">第 {{ w }} 周</option>
+          </select>
+          <button
+            class="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+            :disabled="currentWeek >= WEEK_COUNT"
+            title="下一周"
+            @click="currentWeek = Math.min(WEEK_COUNT, currentWeek + 1)"
+          >
+            <ChevronRight class="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
 
@@ -204,7 +209,7 @@ function restoreWeek(course) {
                     </div>
                   </div>
                   <div class="mt-2 flex items-center justify-between gap-1">
-                    <span class="text-[10px] opacity-75">{{ cell.course.teacher }}</span>
+                    <span class="text-[10px] opacity-75">{{ cell.course.teacher || "—" }}</span>
                     <span
                       v-if="courseStore.notes[cell.course.id]?.memo"
                       class="px-1.5 py-0.5 rounded bg-white/70 text-[10px] font-medium"
@@ -220,7 +225,7 @@ function restoreWeek(course) {
           v-if="!activeCourses.length"
           class="px-4 py-6 text-center text-xs text-slate-400 border-t border-slate-100"
         >
-          第 {{ currentWeek }} 周暂无课程
+          第 {{ currentWeek }} 周暂无课程，可在课程检索或培养计划中添加课程
         </div>
       </div>
 
@@ -231,7 +236,7 @@ function restoreWeek(course) {
         </div>
         <div class="space-y-2.5 max-h-[540px] overflow-y-auto custom-scroll pr-1">
           <p v-if="!activeCourses.length" class="text-xs text-slate-400 py-8 text-center">
-            第 {{ currentWeek }} 周暂无课程
+            第 {{ currentWeek }} 周暂无课程，可在课程检索或培养计划中添加课程
           </p>
           <div
             v-for="course in activeCourses"

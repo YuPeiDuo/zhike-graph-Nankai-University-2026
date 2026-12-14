@@ -1,41 +1,29 @@
-/** 智课图谱 · 树状图谱布局：8 个学期列 + 通识/思政课程路径 */
+/** 智课图谱 · 树状图谱布局：8 个学期列，课程按添加顺序从上到下排列 */
 export function computeCurriculumLayout(graph) {
   const columns = 8;
   const colX = Array.from({ length: columns }, (_, index) => 70 + index * 120);
-  const main = Array.from({ length: columns }, () => []);
-  const general = Array.from({ length: columns }, () => []);
+  const bySemester = Array.from({ length: columns }, () => []);
 
   graph.items.forEach((item) => {
     const index = Math.min(columns - 1, Math.max(0, (Number(item.semester) || 1) - 1));
-    (item.path === "general" ? general : main)[index].push(item);
+    bySemester[index].push(item);
   });
 
-  const MAIN_START = 56;
-  const MAIN_GAP = 74;
-  const GENERAL_GAP = 66;
-  const maxMain = Math.max(1, ...main.map((list) => list.length));
-  const maxGeneral = Math.max(1, ...general.map((list) => list.length));
-  const bandTop = MAIN_START + (maxMain - 1) * MAIN_GAP + 64;
-  const generalStart = bandTop + 52;
-
+  const START = 56;
+  const GAP = 74;
+  const maxCount = Math.max(0, ...bySemester.map((list) => list.length));
   const positions = {};
-  main.forEach((list, index) => {
+
+  bySemester.forEach((list, index) => {
     list.forEach((item, row) => {
-      positions[item.id] = { x: colX[index], y: MAIN_START + row * MAIN_GAP, column: index, row };
-    });
-  });
-  general.forEach((list, index) => {
-    list.forEach((item, row) => {
-      positions[item.id] = { x: colX[index], y: generalStart + row * GENERAL_GAP, column: index, row };
+      positions[item.id] = { x: colX[index], y: START + row * GAP, column: index, row };
     });
   });
 
   return {
     positions,
     colX,
-    bandTop,
-    generalStart,
     width: colX[columns - 1] + 70,
-    height: generalStart + (maxGeneral - 1) * GENERAL_GAP + 56
+    height: maxCount ? START + (maxCount - 1) * GAP + 64 : 260
   };
 }

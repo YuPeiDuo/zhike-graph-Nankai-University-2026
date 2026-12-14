@@ -2,20 +2,17 @@ import { defineStore } from "pinia";
 import { api } from "@/services/api";
 import { loadSession, saveSession, clearSession as clearStoredSession } from "@/services/storage";
 
-/** 本项目只面向软件工程一个专业，不再提供专业选择 */
-export const FIXED_MAJOR = "软件工程";
-
-/** 当前登录用户：注册 / 登录都由后端接口完成，本地只保存登录会话 */
+/** 当前登录用户：注册 / 登录由后端接口完成，专业在注册时填写 */
 export const useUserStore = defineStore("user", {
   state: () => ({
     name: "",
     studentId: "",
-    major: FIXED_MAJOR,
+    major: "",
     token: "",
     loggedIn: false
   }),
   getters: {
-    displayName: (state) => state.name || "同学"
+    displayName: (state) => (state.name ? `${state.name} · ${state.major || "未填写专业"}` : "同学")
   },
   actions: {
     hydrate() {
@@ -24,7 +21,7 @@ export const useUserStore = defineStore("user", {
         this.token = session.token;
         this.studentId = session.user.studentId;
         this.name = session.user.name || "";
-        this.major = FIXED_MAJOR;
+        this.major = session.user.major || "";
         this.loggedIn = true;
       }
     },
@@ -37,6 +34,7 @@ export const useUserStore = defineStore("user", {
       }
       this.name = result.user.name;
       this.studentId = result.user.studentId;
+      this.major = result.user.major || "";
       return true;
     },
     register(payload) {
@@ -48,7 +46,7 @@ export const useUserStore = defineStore("user", {
       this.token = result.token;
       this.studentId = result.user.studentId;
       this.name = result.user.name;
-      this.major = FIXED_MAJOR;
+      this.major = result.user.major || "";
       this.loggedIn = true;
       saveSession({ token: result.token, user: result.user });
       return result;
@@ -61,8 +59,8 @@ export const useUserStore = defineStore("user", {
     resetSession() {
       this.name = "";
       this.studentId = "";
+      this.major = "";
       this.token = "";
-      this.major = FIXED_MAJOR;
       this.loggedIn = false;
       clearStoredSession();
     }

@@ -11,22 +11,24 @@ const app = createApp(App);
 const pinia = createPinia();
 app.use(pinia);
 
-// 先恢复登录会话与学习记录，再安装路由，避免刷新页面时被守卫误判为未登录
 const user = useUserStore(pinia);
-user.hydrate();
-if (user.loggedIn) {
-  useCourseStore(pinia).loadForProfile();
-  useTaskStore(pinia).loadForProfile();
+const courseStore = useCourseStore(pinia);
+const taskStore = useTaskStore(pinia);
 
-  // 后台校验会话是否仍然有效；失效时回到登录页
-  user.verifySession().then((valid) => {
-    if (valid) return;
-    const current = router.currentRoute.value;
-    if (current.name !== "login") {
-      router.replace({ name: "login", query: { redirect: current.fullPath } });
+// 先恢复登录会话并从服务端拉取学习档案，再挂载应用，避免刷新时被路由守卫误判
+async function bootstrap() {
+  user.hydrate();
+  if (user.loggedIn) {
+    const valid = await user.verifySession();
+    if (valid) {
+      await courseStore.loadFromServer();
+    } else {
+      courseStore.reset();
+      taskStore.reset();
     }
-  });
+  }
+  app.use(router);
+  app.mount("#app");
 }
 
-app.use(router);
-app.mount("#app");
+bootstrap();

@@ -23,12 +23,12 @@ export const useUiStore = defineStore("ui", {
     // 任务
     taskFilter: "all",
     taskCourseFilter: "all",
-    // 弹窗
+    // 课程表单弹窗：{ id } 表示编辑，{ id: null } 表示新建
     courseModal: null,
     noteModalId: null
   }),
   actions: {
-    resetForMajor() {
+    resetAll() {
       this.query = "";
       this.sortBy = "code";
       this.filters = defaultFilters();
@@ -42,10 +42,10 @@ export const useUiStore = defineStore("ui", {
       this.noteModalId = null;
     },
     openCourse(id) {
-      this.courseModal = { type: "course", id };
+      this.courseModal = { id };
     },
-    openPlanCourse(uid, moduleName) {
-      this.courseModal = { type: "plan", uid, moduleName };
+    openNewCourse() {
+      this.courseModal = { id: null };
     },
     openNote(id) {
       this.noteModalId = id;

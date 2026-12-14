@@ -15,6 +15,7 @@ import {
 
 const VALID = {
   name: "张三",
+  major: "软件工程",
   studentId: "2024123",
   password: "123456",
   confirmPassword: "123456"
@@ -42,9 +43,10 @@ afterEach(() => {
 });
 
 describe("注册校验", () => {
-  it("拒绝空姓名、非法学号、过短密码与两次密码不一致", () => {
+  it("拒绝空姓名、空专业、非法学号、过短密码与两次密码不一致", () => {
     const users = [];
     expect(registerUser(users, { ...VALID, name: " " }).error).toContain("姓名");
+    expect(registerUser(users, { ...VALID, major: " " }).error).toContain("专业");
     expect(registerUser(users, { ...VALID, studentId: "123" }).error).toContain("学号");
     expect(registerUser(users, { ...VALID, studentId: "abcdefg" }).error).toContain("学号");
     expect(registerUser(users, { ...VALID, studentId: "2024081202" }).error).toContain("学号");
@@ -59,7 +61,7 @@ describe("注册校验", () => {
     const users = [];
     const result = registerUser(users, VALID);
     expect(result.error).toBe("");
-    expect(result.user).toEqual({ name: "张三", studentId: "2024123" });
+    expect(result.user).toEqual({ name: "张三", studentId: "2024123", major: "软件工程" });
     expect(users).toHaveLength(1);
     expect(users[0].salt).toBeTruthy();
     expect(users[0].hash).toBeTruthy();
@@ -96,7 +98,7 @@ describe("登录校验", () => {
     registerUser(users, VALID);
     const result = loginUser(users, { studentId: VALID.studentId, password: VALID.password });
     expect(result.error).toBe("");
-    expect(result.user).toEqual({ name: "张三", studentId: "2024123" });
+    expect(result.user).toEqual({ name: "张三", studentId: "2024123", major: "软件工程" });
   });
 });
 

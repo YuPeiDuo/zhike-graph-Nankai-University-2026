@@ -2,29 +2,35 @@
 import { watch } from "vue";
 import { RouterView } from "vue-router";
 import AppHeader from "@/components/AppHeader.vue";
-import CourseModal from "@/components/CourseModal.vue";
+import CourseFormModal from "@/components/CourseFormModal.vue";
 import NoteModal from "@/components/NoteModal.vue";
 import ToastHost from "@/components/ToastHost.vue";
 import { useUserStore } from "@/stores/user";
 import { useCourseStore } from "@/stores/courses";
 import { useTaskStore } from "@/stores/tasks";
-import { saveProfile } from "@/services/storage";
+import { useUiStore } from "@/stores/ui";
+import { api } from "@/services/api";
 
 const user = useUserStore();
 const courseStore = useCourseStore();
 const taskStore = useTaskStore();
+const ui = useUiStore();
 
-// 课程状态、学习备注、任务变化时写入当前学号 + 专业的本地存档
+let saveTimer = null;
+
+// 课程、备注、任务变化时写回服务端档案（防抖 500ms）
 watch(
-  () => [courseStore.courses, courseStore.notes, courseStore.planStatus, taskStore.tasks],
+  () => [courseStore.courses, courseStore.notes, taskStore.tasks],
   () => {
-    if (!user.loggedIn) return;
-    saveProfile(user.studentId, user.major, {
-      courses: courseStore.courses,
-      notes: courseStore.notes,
-      planStatus: courseStore.planStatus,
-      tasks: taskStore.tasks
-    });
+    if (!user.loggedIn || !user.token || !courseStore.loaded) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      api.saveProfile(user.token, {
+        courses: courseStore.courses,
+        notes: courseStore.notes,
+        tasks: taskStore.tasks
+      });
+    }, 500);
   },
   { deep: true }
 );
@@ -36,7 +42,11 @@ watch(
     <main class="flex-1 w-full mx-auto max-w-[1440px]" :class="user.loggedIn ? 'p-4' : ''">
       <RouterView />
     </main>
-    <CourseModal v-if="user.loggedIn" />
+    <CourseFormModal
+      v-if="user.loggedIn && ui.courseModal"
+      :course-id="ui.courseModal.id"
+      @close="ui.courseModal = null"
+    />
     <NoteModal />
     <ToastHost />
   </div>

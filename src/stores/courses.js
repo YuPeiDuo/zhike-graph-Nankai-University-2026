@@ -1,102 +1,68 @@
 import { defineStore } from "pinia";
-import { INITIAL_COURSES, INITIAL_NOTES } from "@/data/courses";
+import { api } from "@/services/api";
 import {
-  recomputeUnlocks,
-  setCourseStatus,
-  dropCourse,
-  addCustomCourse as createCustomCourse,
-  removeCustomCourse,
+  createCourse,
+  updateCourse as updateCourseService,
+  deleteCourse as deleteCourseService,
   updateCourseSchedule,
   skipCourseWeek,
   restoreCourseWeek
 } from "@/services/courses";
-import { loadProfile } from "@/services/storage";
-import { PLAN_STATUS_META } from "@/data/plan";
-import { clone } from "@/services/utils";
 import { useUserStore } from "./user";
+import { useTaskStore } from "./tasks";
 
-/** 课程库、学习备注与修读状态（按学号 + 专业隔离持久化） */
+/** 当前账号的课程与学习备注（从后端档案加载，初始为空） */
 export const useCourseStore = defineStore("courses", {
   state: () => ({
-    courses: clone(INITIAL_COURSES),
-    notes: clone(INITIAL_NOTES),
-    // 培养计划中未关联课程库的课程，其修读状态单独保存在这里（按课程代码）
-    planStatus: {},
+    courses: [],
+    notes: {},
     loaded: false
   }),
   getters: {
-    courseById: (state) => (id) => state.courses.find((c) => c.id === id),
-    inProgressCourses: (state) => state.courses.filter((c) => c.status === "in_progress")
+    courseById: (state) => (id) => state.courses.find((course) => course.id === id) || null
   },
   actions: {
     reset() {
-      this.courses = clone(INITIAL_COURSES);
-      this.notes = clone(INITIAL_NOTES);
-      this.planStatus = {};
+      this.courses = [];
+      this.notes = {};
+      this.loaded = false;
     },
-    loadForProfile() {
-      const user = useUserStore();
-      this.reset();
-      const data = loadProfile(user.studentId, user.major);
-      if (data) {
-        // 以最新课程库为准做一次合并：新增课程会出现，已删除的课程不会残留，
-        // 已有课程保留本地的修读状态与成绩，避免旧存档把页面变回旧数据。
-        if (Array.isArray(data.courses) && data.courses.length) {
-          const saved = new Map(data.courses.map((c) => [c.id, c]));
-          const base = INITIAL_COURSES.map((item) => {
-            const prev = saved.get(item.id);
-            if (!prev) return clone(item);
-            return {
-              ...item,
-              status: prev.status ?? item.status,
-              score: prev.score ?? item.score,
-              schedule: prev.schedule ?? item.schedule,
-              retakeScore: prev.retakeScore,
-              weekStart: prev.weekStart ?? item.weekStart,
-              weekEnd: prev.weekEnd ?? item.weekEnd,
-              skipWeeks: prev.skipWeeks ?? item.skipWeeks ?? []
-            };
-          });
-          // 保留用户自己添加的课程
-          const custom = data.courses.filter((c) => c && c.custom);
-          this.courses = [...base, ...custom];
-        }
-        if (data.notes) {
-          const ids = new Set(this.courses.map((c) => c.id));
-          this.notes = Object.fromEntries(
-            Object.entries(data.notes).filter(([courseId]) => ids.has(courseId))
-          );
-        }
-        if (data.planStatus && typeof data.planStatus === "object") {
-          this.planStatus = { ...data.planStatus };
-        }
-      }
-      recomputeUnlocks(this.courses);
+    applyProfile(profile) {
+      this.courses = Array.isArray(profile?.courses) ? profile.courses : [];
+      this.notes =
+        profile?.notes && typeof profile.notes === "object" && !Array.isArray(profile.notes)
+          ? profile.notes
+          : {};
       this.loaded = true;
     },
-    setStatus(id, next) {
+    async loadFromServer() {
+      const user = useUserStore();
+      if (!user.token) return { error: "未登录" };
+      const result = await api.loadProfile(user.token);
+      if (result.error) return result;
+      this.applyProfile(result.profile || {});
+      useTaskStore().apply(result.profile?.tasks || []);
+      return result;
+    },
+    add(payload) {
+      return createCourse(this.courses, payload);
+    },
+    update(id, payload) {
       const course = this.courseById(id);
       if (!course) return "课程不存在";
-      return setCourseStatus(this.courses, useUserStore().major, course, next);
+      return updateCourseService(this.courses, course, payload);
     },
-    drop(id) {
-      const course = this.courseById(id);
-      if (!course) return "课程不存在";
-      return dropCourse(this.courses, useUserStore().major, course);
-    },
-    saveNote(id, note) {
-      this.notes[id] = { ...note };
-    },
-    addCustom(payload) {
-      return createCustomCourse(this.courses, useUserStore().major, payload);
-    },
-    removeCustom(id) {
-      return removeCustomCourse(this.courses, id);
+    remove(id) {
+      const error = deleteCourseService(this.courses, id);
+      if (error) return error;
+      delete this.notes[id];
+      useTaskStore().removeByCourse(id);
+      return "";
     },
     updateSchedule(id, payload) {
       const course = this.courseById(id);
       if (!course) return "课程不存在";
-      return updateCourseSchedule(this.courses, useUserStore().major, course, payload);
+      return updateCourseSchedule(this.courses, course, payload);
     },
     skipWeek(id, week) {
       return skipCourseWeek(this.courseById(id), week);
@@ -104,10 +70,8 @@ export const useCourseStore = defineStore("courses", {
     restoreWeek(id, week) {
       return restoreCourseWeek(this.courseById(id), week);
     },
-    setPlanStatus(code, status) {
-      if (!Object.hasOwn(PLAN_STATUS_META, status)) return "无效状态";
-      this.planStatus[code] = status;
-      return "";
+    saveNote(id, note) {
+      this.notes[id] = { ...note };
     }
   }
 });

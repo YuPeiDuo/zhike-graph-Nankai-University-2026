@@ -4,7 +4,6 @@ import { useRoute, useRouter } from "vue-router";
 import { Network, UserPlus, LogIn, KeyRound } from "lucide-vue-next";
 import { useUserStore } from "@/stores/user";
 import { useCourseStore } from "@/stores/courses";
-import { useTaskStore } from "@/stores/tasks";
 import { useUiStore } from "@/stores/ui";
 import { useToast } from "@/composables/useToast";
 
@@ -12,7 +11,6 @@ const route = useRoute();
 const router = useRouter();
 const user = useUserStore();
 const courseStore = useCourseStore();
-const taskStore = useTaskStore();
 const ui = useUiStore();
 const { showToast } = useToast();
 
@@ -23,8 +21,20 @@ const serverError = ref("");
 const loginForm = reactive({ studentId: "", password: "" });
 const loginErrors = reactive({ studentId: "", password: "" });
 
-const registerForm = reactive({ name: "", studentId: "", password: "", confirmPassword: "" });
-const registerErrors = reactive({ name: "", studentId: "", password: "", confirmPassword: "" });
+const registerForm = reactive({
+  name: "",
+  major: "",
+  studentId: "",
+  password: "",
+  confirmPassword: ""
+});
+const registerErrors = reactive({
+  name: "",
+  major: "",
+  studentId: "",
+  password: "",
+  confirmPassword: ""
+});
 
 function clearErrors() {
   serverError.value = "";
@@ -55,6 +65,11 @@ function validateRegister() {
   } else if (registerForm.name.trim().length > 20) {
     registerErrors.name = "姓名不能超过 20 个字符";
   }
+  if (!registerForm.major.trim()) {
+    registerErrors.major = "请输入专业";
+  } else if (registerForm.major.trim().length > 30) {
+    registerErrors.major = "专业名称不能超过 30 个字符";
+  }
   if (!/^\d{7}$/.test(registerForm.studentId.trim())) {
     registerErrors.studentId = "请输入 7 位数字学号";
   }
@@ -81,9 +96,8 @@ async function submitLogin() {
     serverError.value = result.error;
     return;
   }
-  courseStore.loadForProfile();
-  taskStore.loadForProfile();
-  ui.resetForMajor();
+  await courseStore.loadFromServer();
+  ui.resetAll();
   showToast(`欢迎回来，${user.name}`, "success");
   const redirect = typeof route.query.redirect === "string" ? route.query.redirect : "";
   router.push(redirect || { name: "search" });
@@ -94,6 +108,7 @@ async function submitRegister() {
   submitting.value = true;
   const result = await user.register({
     name: registerForm.name.trim(),
+    major: registerForm.major.trim(),
     studentId: registerForm.studentId.trim(),
     password: registerForm.password,
     confirmPassword: registerForm.confirmPassword
@@ -108,6 +123,7 @@ async function submitRegister() {
   loginForm.studentId = registeredId;
   loginForm.password = "";
   registerForm.name = "";
+  registerForm.major = "";
   registerForm.studentId = "";
   registerForm.password = "";
   registerForm.confirmPassword = "";
@@ -228,6 +244,21 @@ async function submitRegister() {
           />
           <p v-if="registerErrors.name" class="mt-1 text-[11px] text-rose-600">
             {{ registerErrors.name }}
+          </p>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1" for="register-major">专业</label>
+          <input
+            id="register-major"
+            v-model="registerForm.major"
+            type="text"
+            required
+            placeholder="请输入专业，例如：软件工程"
+            class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            :class="registerErrors.major ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200'"
+          />
+          <p v-if="registerErrors.major" class="mt-1 text-[11px] text-rose-600">
+            {{ registerErrors.major }}
           </p>
         </div>
         <div>

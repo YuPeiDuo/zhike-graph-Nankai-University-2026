@@ -1,7 +1,7 @@
 <script setup>
 import { formatCredits } from "@/services/utils";
 import { sumPlanCredits } from "@/services/courses";
-import { PLAN_STATUS_META } from "@/data/plan";
+import { STATUS_META } from "@/data/courses";
 
 defineProps({
   model: { type: Object, required: true }
@@ -12,7 +12,7 @@ function doneCredits(module) {
   return sumPlanCredits(module.courses.filter((c) => c.status === "mastered"));
 }
 function statusMeta(status) {
-  return PLAN_STATUS_META[status] || PLAN_STATUS_META.pending;
+  return STATUS_META[status] || STATUS_META.pending;
 }
 </script>
 
@@ -27,7 +27,7 @@ function statusMeta(status) {
           <th class="py-2.5 px-3 font-semibold">开课学期</th>
           <th class="py-2.5 px-3 font-semibold">必修</th>
           <th class="py-2.5 px-3 font-semibold">修读状态</th>
-          <th class="py-2.5 px-3 font-semibold">开课院系</th>
+          <th class="py-2.5 px-3 font-semibold">任课教师</th>
         </tr>
       </thead>
       <tbody>
@@ -86,7 +86,7 @@ function statusMeta(status) {
                 >{{ statusMeta(course.status).label }}</span
               >
             </td>
-            <td class="py-2 px-3 text-slate-500">{{ course.college }}</td>
+            <td class="py-2 px-3 text-slate-500">{{ course.teacher || "—" }}</td>
           </tr>
         </template>
       </tbody>

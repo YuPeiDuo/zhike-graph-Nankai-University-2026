@@ -1,7 +1,6 @@
 <script setup>
 import { computed } from "vue";
 import { STATUS_META } from "@/data/courses";
-import { PLAN_STATUS_META } from "@/data/plan";
 
 const props = defineProps({
   status: { type: String, required: true },
@@ -10,7 +9,7 @@ const props = defineProps({
   size: { type: String, default: "sm" }
 });
 
-const meta = computed(() => (props.kind === "plan" ? PLAN_STATUS_META : STATUS_META)[props.status] || null);
+const meta = computed(() => STATUS_META[props.status] || null);
 const label = computed(() => {
   if (!meta.value) return props.status;
   if (props.short && meta.value.short) return meta.value.short;

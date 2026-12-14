@@ -1,29 +1,20 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useCourseStore } from "@/stores/courses";
-import { useUserStore } from "@/stores/user";
 import { useUiStore } from "@/stores/ui";
 import { buildCurriculumGraph } from "@/services/courses";
 import { computeCurriculumLayout } from "@/services/graphLayout";
-import { PLAN_STATUS_META } from "@/data/plan";
+import { STATUS_META } from "@/data/courses";
 
 const emit = defineEmits(["open"]);
 
 const courseStore = useCourseStore();
-const user = useUserStore();
 const ui = useUiStore();
 const wrapperRef = ref(null);
 const hoveredId = ref(null);
 
-const graph = computed(() => buildCurriculumGraph(courseStore.courses, user.major, courseStore.planStatus));
+const graph = computed(() => buildCurriculumGraph(courseStore.courses));
 const layout = computed(() => computeCurriculumLayout(graph.value));
-
-const statusStyle = {
-  mastered: { fill: "#10b981", stroke: "#059669", icon: "✓", iconColor: "#ffffff" },
-  in_progress: { fill: "#3b82f6", stroke: "#1d4ed8", icon: "学", iconColor: "#ffffff" },
-  failed: { fill: "#ef4444", stroke: "#b91c1c", icon: "!", iconColor: "#ffffff" },
-  pending: { fill: "#ffffff", stroke: "#cbd5e1", icon: "", iconColor: "#94a3b8" }
-};
 
 const edgeMap = computed(() => {
   const incoming = {};
@@ -67,15 +58,13 @@ const nodes = computed(() => {
     .map((item) => {
       const point = layout.value.positions[item.id];
       if (!point) return null;
-      const style = statusStyle[item.status] || statusStyle.pending;
+      const style = STATUS_META[item.status] || STATUS_META.pending;
       const match = !q || item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q);
       const dimByHover = hoveredId.value && !relatedIds.value.has(item.id);
       return {
         ...item,
         x: point.x,
         y: point.y,
-        isGeneral: item.path === "general",
-        radius: item.path === "general" ? 15 : 18,
         fill: style.fill,
         stroke: style.stroke,
         icon: style.icon,
@@ -142,7 +131,10 @@ async function centerOn(nodeId) {
   const point = layout.value.positions[nodeId];
   const rect = wrapperRef.value?.getBoundingClientRect();
   if (!point || !rect) return;
-  ui.graphPan = { x: rect.width / 2 - point.x * ui.graphZoom, y: rect.height / 2 - point.y * ui.graphZoom };
+  ui.graphPan = {
+    x: rect.width / 2 - point.x * ui.graphZoom,
+    y: rect.height / 2 - point.y * ui.graphZoom
+  };
 }
 
 watch(
@@ -220,18 +212,6 @@ defineExpose({ resetView });
           第{{ index + 1 }}学期
         </text>
 
-        <line
-          :x1="40"
-          :y1="layout.bandTop"
-          :x2="layout.width - 40"
-          :y2="layout.bandTop"
-          stroke="#e2e8f0"
-          stroke-dasharray="5 5"
-        />
-        <text :x="46" :y="layout.bandTop + 22" fill="#94a3b8" font-size="11" font-weight="600">
-          通识与思政课程路径（无先修关系，按开课学期排列）
-        </text>
-
         <path
           v-for="edge in edges"
           :key="edge.key"
@@ -260,54 +240,43 @@ defineExpose({ resetView });
           @focus="hoveredId = node.id"
           @blur="hoveredId = null"
         >
-          <circle
-            v-if="node.located"
-            :r="node.radius + 10"
-            fill="none"
-            stroke="#2563eb"
-            class="locate-ripple"
-          />
-          <circle
-            :r="node.radius"
-            :fill="node.fill"
-            :stroke="node.stroke"
-            :stroke-width="node.isGeneral ? 1.6 : 2"
-            :stroke-dasharray="node.isGeneral ? '4 3' : ''"
-          />
-          <text
-            y="5"
-            text-anchor="middle"
-            :fill="node.iconColor"
-            :font-size="node.isGeneral ? 12 : 14"
-            font-weight="700"
-          >
+          <circle v-if="node.located" :r="28" fill="none" stroke="#2563eb" class="locate-ripple" />
+          <circle :r="18" :fill="node.fill" :stroke="node.stroke" stroke-width="2" />
+          <text y="5" text-anchor="middle" :fill="node.iconColor" font-size="14" font-weight="700">
             {{ node.icon }}
           </text>
-          <text
-            :y="node.radius + 16"
-            text-anchor="middle"
-            fill="#0f172a"
-            :font-size="node.isGeneral ? 10.5 : 11.5"
-            font-weight="700"
-          >
+          <text y="34" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">
             {{ node.shortName }}
           </text>
-          <text :y="node.radius + 29" text-anchor="middle" fill="#94a3b8" font-size="9.5">
-            {{ node.required ? "必修" : "选修" }} · {{ PLAN_STATUS_META[node.status].label }}
+          <text y="47" text-anchor="middle" fill="#94a3b8" font-size="9.5">
+            {{ node.required ? "必修" : "选修" }} · {{ STATUS_META[node.status].label }}
           </text>
         </g>
       </g>
     </svg>
 
     <div
+      v-if="!graph.items.length"
+      class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-slate-400"
+    >
+      <p>还没有课程，先在课程检索中添加课程吧</p>
+      <button
+        class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium"
+        @click="ui.openNewCourse()"
+      >
+        ＋ 添加课程
+      </button>
+    </div>
+
+    <div
       v-if="tooltip"
       class="pointer-events-none absolute bottom-3 left-3 bg-white/95 backdrop-blur border border-slate-200 shadow-md rounded-xl px-3.5 py-2 text-xs text-slate-700 max-w-[520px]"
     >
       <span class="font-bold text-slate-900">{{ tooltip.node.name }}</span>
-      · {{ tooltip.node.credits }} 学分 · {{ PLAN_STATUS_META[tooltip.node.status].label }}
-      <template v-if="tooltip.node.path === 'major'">
-        ｜ 先修：{{ tooltip.pre }} ｜ 后续：{{ tooltip.next }}
-      </template>
+      · {{ tooltip.node.credits }} 学分 · {{ STATUS_META[tooltip.node.status].label }} ｜ 先修：{{
+        tooltip.pre
+      }}
+      ｜ 后续：{{ tooltip.next }}
     </div>
   </div>
 </template>

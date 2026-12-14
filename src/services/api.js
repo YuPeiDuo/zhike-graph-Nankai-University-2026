@@ -1,4 +1,4 @@
-/** 与本地 Node 认证后端通信的轻量封装 */
+/** 与本地 Node 后端通信的轻量封装 */
 export async function request(path, { method = "GET", body, token } = {}) {
   const headers = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -29,5 +29,7 @@ export const api = {
   register: (payload) => request("/api/auth/register", { method: "POST", body: payload }),
   login: (payload) => request("/api/auth/login", { method: "POST", body: payload }),
   me: (token) => request("/api/auth/me", { token }),
-  logout: (token) => request("/api/auth/logout", { method: "POST", token })
+  logout: (token) => request("/api/auth/logout", { method: "POST", token }),
+  loadProfile: (token) => request("/api/profile", { token }),
+  saveProfile: (token, profile) => request("/api/profile", { method: "PUT", body: profile, token })
 };

@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from "vue";
 import { useRouter } from "vue-router";
-import { Network } from "lucide-vue-next";
+import { Network, Plus } from "lucide-vue-next";
 import { useCourseStore } from "@/stores/courses";
 import { useUserStore } from "@/stores/user";
 import { useUiStore } from "@/stores/ui";
@@ -17,32 +17,19 @@ const courseStore = useCourseStore();
 const user = useUserStore();
 const ui = useUiStore();
 
-const model = computed(() => buildPlanModel(courseStore.courses, user.major, courseStore.planStatus));
+const model = computed(() => buildPlanModel(courseStore.courses, user.major));
 const totals = computed(() => model.value.totals);
 const semesters = computed(() => Array.from({ length: model.value.semesterCount }, (_, i) => i + 1));
 const mode = computed(() => (ui.planViewMode === "module" ? "module" : "semester"));
 
-const subtitle = computed(() =>
-  model.value.official
-    ? `${model.value.subtitle} · 学制 4 年 · 全程总计 ${formatCredits(model.value.officialTotal)} 学分`
-    : model.value.subtitle
-);
-
-const note = computed(() =>
-  model.value.official
-    ? `本页按需求未列入公共英语选修、国际学分课程、通识选修模块、体育课程，以及公能实践、形势与政策、艺术审美、四史选修与哲学导论等课程；学校方案全程总计 ${formatCredits(
-        model.value.officialTotal
-      )} 学分，本页课程口径应修 ${formatCredits(totals.value.requiredCredits)} 学分。已录入课程库的课程（如数据结构、操作系统、概率论与数理统计）会与「课程检索」中的模拟修读状态实时联动。`
-    : "数据来源：课程库中标记为「培养计划」的课程；修读状态与「课程检索」实时联动。"
+const note = computed(
+  () =>
+    "本页由你添加的课程实时生成——初始为空，已获学分、应修学分、在修学分、均分与预警均为 0。" +
+    "在「课程检索」或上方「添加课程」录入课程后，会按所选学期与课程类型自动归入对应分类；删除课程后会同步移除。"
 );
 
 function openPlanCourse(item) {
-  if (item.courseId && courseStore.courseById(item.courseId)) {
-    ui.openCourse(item.courseId);
-    return;
-  }
-  const module = model.value.modules.find((m) => m.courses.some((c) => c.uid === item.uid));
-  ui.openPlanCourse(item.uid, module?.name || "");
+  ui.openCourse(item.courseId);
 }
 
 function goGraph() {
@@ -54,20 +41,29 @@ function goGraph() {
   <div class="space-y-5">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h1 class="text-xl font-bold text-slate-900">{{ user.major }} · 培养计划总览</h1>
-        <p class="text-xs text-slate-500 mt-0.5">{{ subtitle }}</p>
+        <h1 class="text-xl font-bold text-slate-900">{{ user.major || "未填写专业" }} · 培养计划总览</h1>
+        <p class="text-xs text-slate-500 mt-0.5">{{ model.subtitle }}</p>
         <p class="text-[11px] text-slate-400 mt-1">
           共 {{ semesters.length }} 个学期 · {{ model.items.length }} 门课程 ·
-          点击课程可查看学分、开课学期与修读状态
+          点击课程可编辑课程信息与先修关系
         </p>
       </div>
-      <button
-        class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm transition"
-        @click="goGraph"
-      >
-        <Network class="w-4 h-4" />
-        查看课程知识图谱
-      </button>
+      <div class="flex items-center gap-2">
+        <button
+          class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm transition"
+          @click="ui.openNewCourse()"
+        >
+          <Plus class="w-4 h-4" />
+          添加课程
+        </button>
+        <button
+          class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1.5 transition"
+          @click="goGraph"
+        >
+          <Network class="w-4 h-4" />
+          查看课程知识图谱
+        </button>
+      </div>
     </div>
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -97,14 +93,14 @@ function goGraph() {
         :value="totals.failedCount"
         suffix="门需巩固"
         :tone="totals.failedCount ? 'rose' : 'emerald'"
-        :hint="`待修 ${formatCredits(totals.pendingCredits)} 学分（含选修备选）`"
+        :hint="`待修 ${formatCredits(totals.pendingCredits)} 学分`"
       />
     </div>
 
     <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
         <h2 class="text-sm font-semibold text-slate-900">模块学分完成度</h2>
-        <span class="text-[11px] text-slate-400">按培养方案模块统计：已修 / 应修</span>
+        <span class="text-[11px] text-slate-400">按课程类型统计：已修 / 已添加总学分</span>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
         <ModuleProgress
@@ -123,8 +119,8 @@ function goGraph() {
           <p class="text-[11px] text-slate-400 mt-0.5">
             {{
               mode === "module"
-                ? "按模块列出全部课程、学分、开课学期与必修标记"
-                : `按 ${semesters.length} 个学期展示课程安排，卡片上标注必修 / 选修与已修 / 在修 / 未修`
+                ? "按课程类型列出全部课程、学分、开课学期与必修标记"
+                : `按 ${semesters.length} 个学期展示课程安排，卡片上标注必修 / 选修与已修 / 在修 / 需巩固 / 未修`
             }}
           </p>
         </div>
@@ -165,7 +161,9 @@ function goGraph() {
       </div>
       <PlanModuleTable v-else :model="model" @open="openPlanCourse" />
 
-      <p class="text-[11px] leading-relaxed text-slate-400 mt-4 pt-3 border-t border-slate-100">{{ note }}</p>
+      <p class="text-[11px] leading-relaxed text-slate-400 mt-4 pt-3 border-t border-slate-100">
+        {{ note }}
+      </p>
     </div>
   </div>
 </template>
