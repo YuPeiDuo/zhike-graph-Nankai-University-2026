@@ -54,7 +54,7 @@ export const PLAN_2025_SE = {
       id: "belief",
       name: "理想与信念教育类",
       kind: "通识必修",
-      requiredCredits: 18,
+      requiredCredits: 14,
       courses: [
         {
           code: "IPTD0024",
@@ -77,28 +77,6 @@ export const PLAN_2025_SE = {
           college: "教务部",
           status: "mastered",
           score: 92
-        },
-        {
-          code: "IPTD0012",
-          name: "公能实践",
-          credits: 2,
-          semester: 1,
-          semesterText: "1-6",
-          required: true,
-          college: "马克思主义基础理论教学部",
-          status: "pending",
-          note: "贯穿第 1-6 学期"
-        },
-        {
-          code: "IPTD0016",
-          name: "形势与政策",
-          credits: 2,
-          semester: 1,
-          semesterText: "1-8",
-          required: true,
-          college: "马克思主义基础理论教学部",
-          status: "pending",
-          note: "贯穿第 1-8 学期"
         },
         {
           code: "IPTD0025",
@@ -197,29 +175,10 @@ export const PLAN_2025_SE = {
       ]
     },
     {
-      id: "common",
-      name: "通识必修模块",
-      kind: "通识必修",
-      requiredCredits: 2,
-      courses: [
-        {
-          code: "—",
-          name: "艺术审美与文化思辨",
-          credits: 2,
-          semester: 4,
-          semesterText: "—",
-          required: true,
-          college: "—",
-          status: "pending",
-          note: "通识必修模块，应修 2 学分；具体开课学期以教务安排为准"
-        }
-      ]
-    },
-    {
       id: "humanities",
       name: "人文基础与四史类",
       kind: "通识必修",
-      requiredCredits: 4,
+      requiredCredits: 2,
       courses: [
         {
           code: "LITE0244",
@@ -230,62 +189,6 @@ export const PLAN_2025_SE = {
           required: true,
           college: "文学院",
           status: "pending"
-        },
-        {
-          code: "ECON0340",
-          name: "经济学原理",
-          credits: 2,
-          semester: 5,
-          semesterText: "5",
-          required: false,
-          college: "经济学院",
-          status: "pending",
-          group: "人文基础与四史模块（多选一）"
-        },
-        {
-          code: "HIST0242",
-          name: "史学通论",
-          credits: 2,
-          semester: 5,
-          semesterText: "5",
-          required: false,
-          college: "历史学院",
-          status: "pending",
-          group: "人文基础与四史模块（多选一）"
-        },
-        {
-          code: "IPTD0022",
-          name: "四史专题",
-          credits: 2,
-          semester: 5,
-          semesterText: "5",
-          required: false,
-          college: "马克思主义基础理论教学部",
-          status: "pending",
-          group: "人文基础与四史模块（多选一）"
-        },
-        {
-          code: "LAWS0120",
-          name: "法学概论",
-          credits: 2,
-          semester: 5,
-          semesterText: "5",
-          required: false,
-          college: "法学院",
-          status: "pending",
-          group: "人文基础与四史模块（多选一）"
-        },
-        {
-          code: "PHIL0141",
-          name: "哲学导论",
-          credits: 2,
-          semester: 5,
-          semesterText: "5",
-          required: false,
-          college: "哲学院",
-          status: "in_progress",
-          courseId: "PHIL0141",
-          group: "人文基础与四史模块（多选一）"
         }
       ]
     },

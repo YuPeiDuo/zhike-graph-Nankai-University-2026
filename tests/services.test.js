@@ -3,36 +3,31 @@ import { INITIAL_COURSES, STATUS_META } from "@/data/courses";
 import {
   getCourse,
   getFilteredTableCourses,
-  getGraphCourses,
   setCourseStatus,
   findScheduleConflict,
   dropCourse,
   buildPlanModel,
+  buildCurriculumGraph,
   getPlanSummary
 } from "@/services/courses";
+import { computeCurriculumLayout } from "@/services/graphLayout";
 import { addTask, getTaskSummary } from "@/services/tasks";
 import { datePeriod, diffDays, localDateString, formatCredits, clone } from "@/services/utils";
 
-const ALL_FILTERS = {
-  reqMajor: true,
-  reqGeneral: true,
-  elecMajor: true,
-  elecGeneral: true,
-  other: true,
-  onlyMastered: false
-};
+const ALL_FILTERS = { reqMajor: true, reqGeneral: true, elecMajor: true };
 
 const fresh = () => clone(INITIAL_COURSES);
 const byId = (courses, id) => getCourse(courses, id);
 
 describe("课程库数据", () => {
-  it("包含 28 门课程且课程 ID 唯一、先修课程存在、状态合法", () => {
-    expect(INITIAL_COURSES).toHaveLength(28);
-    expect(new Set(INITIAL_COURSES.map((c) => c.id)).size).toBe(28);
+  it("包含 25 门课程且课程 ID 唯一、先修课程存在、状态合法", () => {
+    expect(INITIAL_COURSES).toHaveLength(25);
+    expect(new Set(INITIAL_COURSES.map((c) => c.id)).size).toBe(25);
     expect(
       INITIAL_COURSES.every((c) => c.prereqs.every((p) => INITIAL_COURSES.some((x) => x.id === p)))
     ).toBe(true);
     expect(INITIAL_COURSES.every((c) => Object.hasOwn(STATUS_META, c.status))).toBe(true);
+    expect(INITIAL_COURSES.some((c) => c.isPE)).toBe(false);
   });
 
   it("先修关系不存在环", () => {
@@ -52,41 +47,96 @@ describe("课程库数据", () => {
   });
 });
 
-describe("课程检索", () => {
-  it("支持名称搜索、筛选与排序", () => {
+describe("课程检索（常规视图）", () => {
+  it("支持名称搜索与排序", () => {
     const courses = fresh();
     const found = getFilteredTableCourses(courses, {
       query: "数据结构",
       filters: ALL_FILTERS,
-      tableMajor: "全部专业",
       sortBy: "code"
     });
     expect(found).toHaveLength(1);
     expect(found[0].id).toBe("SE202");
 
-    const mastered = getFilteredTableCourses(courses, {
-      query: "",
-      filters: { ...ALL_FILTERS, onlyMastered: true },
-      tableMajor: "全部专业",
-      sortBy: "code"
-    });
-    expect(mastered.every((c) => c.status === "mastered")).toBe(true);
-
     const sorted = getFilteredTableCourses(courses, {
       query: "",
       filters: ALL_FILTERS,
-      tableMajor: "软件工程",
       sortBy: "semester"
     });
     const semesters = sorted.map((c) => c.semester);
     expect([...semesters].sort((a, b) => a - b)).toEqual(semesters);
   });
 
-  it("图谱按专业与体育开关过滤", () => {
+  it("只展示专业必修、通识必修、专业选修三类课程", () => {
     const courses = fresh();
-    const list = getGraphCourses(courses, { major: "软件工程", showPE: false });
-    expect(list.every((c) => c.majors.includes("软件工程") && !c.isPE)).toBe(true);
-    expect(getGraphCourses(courses, { major: "软件工程", showPE: true }).some((c) => c.isPE)).toBe(true);
+    const list = getFilteredTableCourses(courses, { query: "", filters: ALL_FILTERS, sortBy: "code" });
+    expect(list.every((c) => !(c.category === "elective" && c.subCategory === "general"))).toBe(true);
+    expect(list.every((c) => c.category !== "other")).toBe(true);
+    expect(list).toHaveLength(22);
+  });
+
+  it("三个筛选开关分别控制对应类别", () => {
+    const courses = fresh();
+    const onlyMajorRequired = getFilteredTableCourses(courses, {
+      query: "",
+      filters: { reqMajor: true, reqGeneral: false, elecMajor: false },
+      sortBy: "code"
+    });
+    expect(onlyMajorRequired.every((c) => c.category === "required" && c.subCategory === "major")).toBe(true);
+    expect(onlyMajorRequired.length).toBeGreaterThan(0);
+
+    const noCourses = getFilteredTableCourses(courses, {
+      query: "",
+      filters: { reqMajor: false, reqGeneral: false, elecMajor: false },
+      sortBy: "code"
+    });
+    expect(noCourses).toHaveLength(0);
+  });
+});
+
+describe("课程知识图谱（按学期）", () => {
+  it("按培养计划生成 57 个节点，覆盖 8 个学期", () => {
+    const graph = buildCurriculumGraph(fresh(), "软件工程");
+    expect(graph.items).toHaveLength(57);
+    expect(graph.semesters).toBe(8);
+    const semesters = new Set(graph.items.map((i) => i.semester));
+    for (let sem = 1; sem <= 8; sem++) expect(semesters.has(sem)).toBe(true);
+  });
+
+  it("通识与思政课程单独成路径且不参与先修连边", () => {
+    const graph = buildCurriculumGraph(fresh(), "软件工程");
+    const general = graph.items.filter((i) => i.path === "general");
+    expect(general).toHaveLength(11);
+    expect(general.every((i) => i.credits > 0)).toBe(true);
+    const generalIds = new Set(general.map((i) => i.id));
+    expect(graph.edges.some((e) => generalIds.has(e.from) || generalIds.has(e.to))).toBe(false);
+  });
+
+  it("按真实先修关系连边", () => {
+    const graph = buildCurriculumGraph(fresh(), "软件工程");
+    const hasEdge = (fromCode, toCode) => graph.edges.some((e) => e.from === fromCode && e.to === toCode);
+    expect(hasEdge("SOFTO168", "SOFTO171")).toBe(true); // 数据结构 → 操作系统
+    expect(hasEdge("SOFTO168", "SOFTO161")).toBe(true); // 数据结构 → 算法导论
+    expect(hasEdge("AMTD0033", "SOFTO006")).toBe(true); // 高数 I → 离散数学
+    expect(hasEdge("SOFTO218", "SOFTO182")).toBe(true); // 概率论 → 机器学习导论
+    expect(graph.edges.length).toBe(14);
+  });
+
+  it("布局为 8 列，通识路径位于主区域下方", () => {
+    const graph = buildCurriculumGraph(fresh(), "软件工程");
+    const layout = computeCurriculumLayout(graph);
+    expect(layout.colX).toHaveLength(8);
+    expect(Object.keys(layout.positions)).toHaveLength(57);
+    const mainBottom = Math.max(
+      ...graph.items.filter((i) => i.path === "major").map((i) => layout.positions[i.id].y)
+    );
+    const generalTop = Math.min(
+      ...graph.items.filter((i) => i.path === "general").map((i) => layout.positions[i.id].y)
+    );
+    expect(generalTop).toBeGreaterThan(mainBottom);
+    expect(layout.height).toBeGreaterThan(generalTop);
+    const general = graph.items.find((i) => i.path === "general");
+    expect(layout.positions[general.id]).toBeTruthy();
   });
 });
 
@@ -127,7 +177,7 @@ describe("修读状态与先修解锁", () => {
     const retake = byId(courses, "MA201");
     retake.schedule = [{ day: 6, start: 1, span: 2 }];
     expect(setCourseStatus(courses, "软件工程", retake, "in_progress")).toBe("");
-    expect(dropCourse(courses, "软件工程", byId(courses, "MA201"))).toBe("");
+    expect(dropCourse(courses, "软件工程", retake)).toBe("");
     expect(byId(courses, "MA201").status).toBe("failed");
     expect(byId(courses, "MA201").score).toBe(54);
   });
@@ -140,33 +190,43 @@ describe("修读状态与先修解锁", () => {
 });
 
 describe("培养计划", () => {
-  it("软件工程培养方案覆盖 8 个学期、8 个模块、65 门课程", () => {
+  it("软件工程培养方案覆盖 8 个学期、7 个模块、57 门课程", () => {
     const model = buildPlanModel(fresh(), "软件工程");
     expect(model.official).toBe(true);
-    expect(model.modules).toHaveLength(8);
+    expect(model.modules).toHaveLength(7);
     expect(model.semesterCount).toBe(8);
-    expect(model.items).toHaveLength(65);
+    expect(model.items).toHaveLength(57);
     expect(model.items.every((i) => i.semester >= 1 && i.semester <= 8)).toBe(true);
-    expect(model.modules.map((m) => m.requiredCredits)).toEqual([18, 7, 2, 4, 12, 43, 18, 21]);
-    expect([1, 2, 3, 4, 5, 6, 7, 8].every((s) => model.items.some((i) => i.semester === s))).toBe(true);
+    expect(model.modules.map((m) => m.requiredCredits)).toEqual([14, 7, 2, 12, 43, 18, 21]);
   });
 
-  it("未列入公共英语选修、国际学分课程与通识选修模块", () => {
+  it("已按需求移除体育、公共英语、国际学分、通识选修与指定课程", () => {
     const model = buildPlanModel(fresh(), "软件工程");
+    const names = model.items.map((i) => i.name);
+    [
+      "公能实践",
+      "形势与政策",
+      "艺术审美与文化思辨",
+      "经济学原理",
+      "史学通论",
+      "四史专题",
+      "法学概论",
+      "哲学导论"
+    ].forEach((name) => expect(names).not.toContain(name));
+    expect(model.items.some((i) => /体育|马拉松|运动训练/.test(i.name))).toBe(false);
     expect(model.items.some((i) => /^(ENTD|INTL)/.test(i.code))).toBe(false);
     expect(model.modules.some((m) => /通识选修|外语/.test(m.name))).toBe(false);
-    expect(model.items.some((i) => /体育|马拉松|运动训练/.test(i.name))).toBe(false);
   });
 
   it("学分统计与必修/选修标记正确", () => {
     const model = buildPlanModel(fresh(), "软件工程");
-    expect(model.totals.requiredCredits).toBe(125);
-    expect(model.totals.listedCredits).toBe(166.5);
+    expect(model.totals.requiredCredits).toBe(117);
+    expect(model.totals.listedCredits).toBe(150.5);
     expect(model.totals.earnedCredits).toBe(46);
-    expect(model.totals.inProgressCredits).toBe(21);
+    expect(model.totals.inProgressCredits).toBe(19);
     expect(model.totals.failedCount).toBe(1);
-    expect(model.items.filter((i) => i.required)).toHaveLength(36);
-    expect(model.items.filter((i) => !i.required)).toHaveLength(29);
+    expect(model.items.filter((i) => i.required)).toHaveLength(33);
+    expect(model.items.filter((i) => !i.required)).toHaveLength(24);
   });
 
   it("培养计划状态与课程库联动", () => {
@@ -175,7 +235,6 @@ describe("培养计划", () => {
     const ds = model.items.find((i) => i.code === "SOFTO168");
     expect(ds.courseId).toBe("SE202");
     expect(ds.status).toBe("in_progress");
-    expect(ds.score).toBeNull();
 
     const history = model.items.find((i) => i.code === "IPTD0013");
     expect(history.courseId).toBe("GE102");
@@ -191,7 +250,7 @@ describe("培养计划", () => {
     expect(model.official).toBe(false);
     expect(model.items.length).toBeGreaterThan(0);
     expect(model.items.every((i) => i.courseId)).toBe(true);
-    expect(getPlanSummary(fresh(), "软件工程").planCourses).toHaveLength(26);
+    expect(getPlanSummary(fresh(), "软件工程").planCourses).toHaveLength(24);
   });
 
   it("培养计划在修课程与本学期课表一致", () => {
@@ -205,7 +264,6 @@ describe("培养计划", () => {
         "中国近现代史纲要",
         "人工智能导论",
         "前端开发实训",
-        "哲学导论",
         "数据结构",
         "离散数学",
         "Python语言程序设计",

@@ -27,9 +27,6 @@ const activeCourses = computed(() =>
   courseStore.courses.filter((c) => c.status === "in_progress" && c.majors.includes(user.major))
 );
 
-// 无固定节次的课程（如体育保健等实践类教学）
-const practiceCourses = computed(() => activeCourses.value.filter((c) => !(c.schedule || []).length));
-
 const schedule = computed(() => {
   const cells = {};
   const skip = {};
@@ -142,20 +139,6 @@ function examOf(course) {
             </tr>
           </tbody>
         </table>
-
-        <div v-if="practiceCourses.length" class="border-t border-slate-200 px-4 py-3 bg-slate-50/70">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-semibold text-slate-700">实践类教学（无固定节次）</span>
-            <button
-              v-for="course in practiceCourses"
-              :key="course.id"
-              class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-700 hover:border-blue-400 transition"
-              @click="ui.openNote(course.id)"
-            >
-              {{ course.name }} · {{ course.teacher }} · {{ course.room }}
-            </button>
-          </div>
-        </div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 space-y-3">

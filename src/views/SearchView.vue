@@ -3,8 +3,9 @@ import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-vue-next";
 import { useCourseStore } from "@/stores/courses";
+import { useUserStore } from "@/stores/user";
 import { useUiStore } from "@/stores/ui";
-import { getFilteredTableCourses } from "@/services/courses";
+import { buildCurriculumGraph, getFilteredTableCourses } from "@/services/courses";
 import SearchSidebar from "@/components/SearchSidebar.vue";
 import CourseTable from "@/components/CourseTable.vue";
 import GraphCanvas from "@/components/GraphCanvas.vue";
@@ -13,6 +14,7 @@ import { useCourseLocate } from "@/composables/useCourseLocate";
 const route = useRoute();
 const router = useRouter();
 const courseStore = useCourseStore();
+const user = useUserStore();
 const ui = useUiStore();
 const { locate } = useCourseLocate();
 
@@ -22,16 +24,26 @@ const list = computed(() =>
   getFilteredTableCourses(courseStore.courses, {
     query: ui.query,
     filters: ui.filters,
-    tableMajor: ui.tableMajor,
     sortBy: ui.sortBy
   })
 );
+const graphCourseIds = computed(() => {
+  const graph = buildCurriculumGraph(courseStore.courses, user.major);
+  return graph.items.filter((item) => item.courseId).map((item) => item.courseId);
+});
 
 function toggleView() {
   router.replace({ name: "search", query: { view: view.value === "graph" ? "table" : "graph" } });
 }
 function resetView() {
   graphRef.value?.resetView();
+}
+function openGraphNode(node) {
+  if (node.courseId) {
+    ui.openCourse(node.courseId);
+  } else {
+    ui.openPlanCourse(node.uid, node.moduleName);
+  }
 }
 </script>
 
@@ -51,9 +63,9 @@ function resetView() {
             :class="view === 'graph' ? 'bg-indigo-100 text-indigo-700' : 'bg-blue-100 text-blue-700'"
             >当前为{{ view === "graph" ? "树状视图" : "常规视图" }}</span
           >
-          <span v-if="view === 'graph'" class="text-xs text-slate-500 hidden sm:inline"
-            >有向课程知识图谱 · 箭头由先修指向后续课程 · 点击节点查看详情</span
-          >
+          <span v-if="view === 'graph'" class="text-xs text-slate-500 hidden sm:inline">
+            按 8 个学期分列展示培养计划课程 · 箭头表示先修关系 · 下方为通识与思政课程路径
+          </span>
           <span v-else class="text-xs text-slate-500">共 {{ list.length }} 门课程</span>
         </div>
         <div v-if="view === 'graph'" class="flex items-center gap-1.5">
@@ -87,11 +99,12 @@ function resetView() {
         </div>
       </div>
 
-      <GraphCanvas v-if="view === 'graph'" ref="graphRef" @open="ui.openCourse" />
+      <GraphCanvas v-if="view === 'graph'" ref="graphRef" @open="openGraphNode" />
       <CourseTable
         v-else
         :list="list"
         :located-id="ui.locatedCourseId"
+        :graph-ids="graphCourseIds"
         @open="ui.openCourse"
         @locate="(id, mode) => locate(id, mode)"
       />

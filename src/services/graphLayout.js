@@ -1,31 +1,41 @@
-/** 智课图谱 · 图谱布局：按 layer 列 + row 行计算节点坐标 */
-export function computeGraphPositions(courses) {
-  const colX = [85, 270, 470, 670, 865];
-  const byLayer = {};
-  const peList = [];
-  courses.forEach((c) => {
-    if (c.isPE) {
-      peList.push(c);
-      return;
-    }
-    if (!byLayer[c.layer]) byLayer[c.layer] = [];
-    byLayer[c.layer].push(c);
+/** 智课图谱 · 树状图谱布局：8 个学期列 + 通识/思政课程路径 */
+export function computeCurriculumLayout(graph) {
+  const columns = 8;
+  const colX = Array.from({ length: columns }, (_, index) => 70 + index * 120);
+  const main = Array.from({ length: columns }, () => []);
+  const general = Array.from({ length: columns }, () => []);
+
+  graph.items.forEach((item) => {
+    const index = Math.min(columns - 1, Math.max(0, (Number(item.semester) || 1) - 1));
+    (item.path === "general" ? general : main)[index].push(item);
   });
-  const pos = {};
-  Object.keys(byLayer).forEach((layerKey) => {
-    const list = byLayer[layerKey].sort((a, b) => a.row - b.row);
-    const l = Number(layerKey);
-    const gapY = list.length >= 6 ? 82 : list.length >= 5 ? 92 : 108;
-    const totalH = (list.length - 1) * gapY;
-    const startY = Math.max(66, Math.round((520 - totalH) / 2));
-    list.forEach((c, idx) => {
-      pos[c.id] = { x: colX[l] || 85 + l * 195, y: startY + idx * gapY };
+
+  const MAIN_START = 56;
+  const MAIN_GAP = 66;
+  const GENERAL_GAP = 50;
+  const maxMain = Math.max(1, ...main.map((list) => list.length));
+  const maxGeneral = Math.max(1, ...general.map((list) => list.length));
+  const bandTop = MAIN_START + (maxMain - 1) * MAIN_GAP + 64;
+  const generalStart = bandTop + 52;
+
+  const positions = {};
+  main.forEach((list, index) => {
+    list.forEach((item, row) => {
+      positions[item.id] = { x: colX[index], y: MAIN_START + row * MAIN_GAP, column: index, row };
     });
   });
-  peList
-    .sort((a, b) => a.layer - b.layer)
-    .forEach((c) => {
-      pos[c.id] = { x: colX[c.layer] || 85 + c.layer * 195, y: 700 };
+  general.forEach((list, index) => {
+    list.forEach((item, row) => {
+      positions[item.id] = { x: colX[index], y: generalStart + row * GENERAL_GAP, column: index, row };
     });
-  return pos;
+  });
+
+  return {
+    positions,
+    colX,
+    bandTop,
+    generalStart,
+    width: colX[columns - 1] + 70,
+    height: generalStart + (maxGeneral - 1) * GENERAL_GAP + 56
+  };
 }

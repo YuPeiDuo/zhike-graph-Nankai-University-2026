@@ -1,212 +1,117 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useCourseStore } from "@/stores/courses";
+import { useUserStore } from "@/stores/user";
 import { useUiStore } from "@/stores/ui";
-import { getCourse, getFollowUps, getGraphCourses } from "@/services/courses";
-import { computeGraphPositions } from "@/services/graphLayout";
-import { STATUS_META } from "@/data/courses";
+import { buildCurriculumGraph } from "@/services/courses";
+import { computeCurriculumLayout } from "@/services/graphLayout";
+import { PLAN_STATUS_META } from "@/data/plan";
 
 const emit = defineEmits(["open"]);
 
 const courseStore = useCourseStore();
+const user = useUserStore();
 const ui = useUiStore();
 const wrapperRef = ref(null);
 const hoveredId = ref(null);
 
-const courses = computed(() =>
-  getGraphCourses(courseStore.courses, { major: ui.graphMajor, showPE: ui.showPE })
-);
-const positions = computed(() => computeGraphPositions(courses.value));
-const visibleIds = computed(() => new Set(courses.value.map((c) => c.id)));
-const hoveredCourse = computed(() =>
-  hoveredId.value ? getCourse(courseStore.courses, hoveredId.value) : null
-);
+const graph = computed(() => buildCurriculumGraph(courseStore.courses, user.major));
+const layout = computed(() => computeCurriculumLayout(graph.value));
+
+const statusStyle = {
+  mastered: { fill: "#10b981", stroke: "#059669", icon: "✓", iconColor: "#ffffff" },
+  in_progress: { fill: "#3b82f6", stroke: "#1d4ed8", icon: "学", iconColor: "#ffffff" },
+  failed: { fill: "#ef4444", stroke: "#b91c1c", icon: "!", iconColor: "#ffffff" },
+  pending: { fill: "#ffffff", stroke: "#cbd5e1", icon: "", iconColor: "#94a3b8" }
+};
+
+const edgeMap = computed(() => {
+  const incoming = {};
+  const outgoing = {};
+  graph.value.edges.forEach((edge) => {
+    (incoming[edge.to] ||= []).push(edge.from);
+    (outgoing[edge.from] ||= []).push(edge.to);
+  });
+  return { incoming, outgoing };
+});
 
 const relatedIds = computed(() => {
   const ids = new Set();
   const id = hoveredId.value;
   if (!id) return ids;
   ids.add(id);
-  const course = getCourse(courseStore.courses, id);
-  course?.prereqs.forEach((pid) => ids.add(pid));
-  courses.value.forEach((c) => {
-    if (c.prereqs.includes(id)) ids.add(c.id);
-  });
+  (edgeMap.value.incoming[id] || []).forEach((from) => ids.add(from));
+  (edgeMap.value.outgoing[id] || []).forEach((to) => ids.add(to));
   return ids;
 });
 
-const layerLabels = ["基础入门", "学科基石", "专业核心", "方向进阶", "前沿专题"];
-const layerXs = [85, 270, 470, 670, 865];
+const hoveredNode = computed(() => graph.value.items.find((item) => item.id === hoveredId.value) || null);
 
 const tooltip = computed(() => {
-  const course = hoveredCourse.value;
-  if (!course) return null;
-  const preNames =
-    course.prereqs
-      .map((pid) => getCourse(courseStore.courses, pid)?.shortName)
-      .filter(Boolean)
-      .join("、") || "无";
-  const nextNames =
-    getFollowUps(courseStore.courses, course.id)
-      .map((nc) => nc.shortName)
-      .join("、") || "无";
-  return { course, preNames, nextNames };
+  const node = hoveredNode.value;
+  if (!node) return null;
+  const pre = (edgeMap.value.incoming[node.id] || [])
+    .map((id) => graph.value.items.find((item) => item.id === id)?.shortName)
+    .filter(Boolean)
+    .join("、");
+  const next = (edgeMap.value.outgoing[node.id] || [])
+    .map((id) => graph.value.items.find((item) => item.id === id)?.shortName)
+    .filter(Boolean)
+    .join("、");
+  return { node, pre: pre || "无", next: next || "无" };
 });
 
-const nodes = computed(() =>
-  courses.value
-    .filter((c) => positions.value[c.id])
-    .map((c) => {
-      const p = positions.value[c.id];
-      const q = ui.query.trim().toLowerCase();
-      const matchSearch =
-        !q ||
-        c.name.toLowerCase().includes(q) ||
-        c.shortName.toLowerCase().includes(q) ||
-        c.code.toLowerCase().includes(q) ||
-        c.teacher.toLowerCase().includes(q);
-      const dimByHover = hoveredId.value && !relatedIds.value.has(c.id);
-      const opacity = (!matchSearch && !hoveredId.value) || dimByHover ? 0.24 : 1;
-
-      let fill = "#ffffff";
-      let stroke = "#475569";
-      let strokeWidth = 2;
-      let icon = "";
-      let iconColor = "#334155";
-      let pulseClass = "";
-      let tag = null;
-
-      if (ui.enhancedVisual) {
-        if (c.status === "mastered") {
-          fill = "#10b981";
-          stroke = "#059669";
-          icon = "✓";
-          iconColor = "#ffffff";
-        } else if (c.status === "in_progress") {
-          fill = "#3b82f6";
-          stroke = "#1d4ed8";
-          icon = "学";
-          iconColor = "#ffffff";
-        } else if (c.status === "available") {
-          fill = "#ffffff";
-          stroke = "#3b82f6";
-          strokeWidth = 2.8;
-          icon = "选";
-          iconColor = "#2563eb";
-        } else if (c.status === "locked") {
-          fill = "#e2e8f0";
-          stroke = "#94a3b8";
-          icon = "🔒";
-          iconColor = "#475569";
-        } else if (c.status === "recommended") {
-          fill = "#f59e0b";
-          stroke = "#d97706";
-          icon = "★";
-          iconColor = "#ffffff";
-          pulseClass = "node-pulse-recommended";
-          tag = {
-            text: "推荐",
-            x: 18,
-            y: -28,
-            width: 32,
-            fill: "#fef3c7",
-            stroke: "#f59e0b",
-            color: "#b45309"
-          };
-        } else if (c.status === "failed") {
-          fill = "#ef4444";
-          stroke = "#b91c1c";
-          icon = "!";
-          iconColor = "#ffffff";
-          pulseClass = "node-pulse-failed";
-          tag = {
-            text: "需巩固",
-            x: 20,
-            y: -28,
-            width: 38,
-            fill: "#fee2e2",
-            stroke: "#ef4444",
-            color: "#b91c1c"
-          };
-        }
-      } else {
-        stroke = "#475569";
-        icon = c.status === "mastered" ? "✓" : "";
-        iconColor = "#334155";
-      }
-
+const nodes = computed(() => {
+  const q = ui.query.trim().toLowerCase();
+  return graph.value.items
+    .map((item) => {
+      const point = layout.value.positions[item.id];
+      if (!point) return null;
+      const style = statusStyle[item.status] || statusStyle.pending;
+      const match = !q || item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q);
+      const dimByHover = hoveredId.value && !relatedIds.value.has(item.id);
       return {
-        id: c.id,
-        x: p.x,
-        y: p.y,
-        opacity,
-        located: ui.locatedCourseId === c.id,
-        fill,
-        stroke,
-        strokeWidth,
-        icon,
-        iconColor,
-        pulseClass,
-        tag,
-        name: c.name,
-        shortName: c.shortName,
-        nature: c.isPE ? "体育" : c.category === "required" ? "必修" : "选修",
-        statusShort: STATUS_META[c.status].short
+        ...item,
+        x: point.x,
+        y: point.y,
+        isGeneral: item.path === "general",
+        radius: item.path === "general" ? 15 : 18,
+        fill: style.fill,
+        stroke: style.stroke,
+        icon: style.icon,
+        iconColor: style.iconColor,
+        opacity: !match && !hoveredId.value ? 0.24 : dimByHover ? 0.24 : 1,
+        located: ui.locatedNodeId === item.id
       };
     })
-);
+    .filter(Boolean);
+});
 
 const edges = computed(() => {
   const result = [];
-  courses.value.forEach((target) => {
-    const tp = positions.value[target.id];
-    if (!tp) return;
-    target.prereqs.forEach((srcId) => {
-      if (!visibleIds.value.has(srcId)) return;
-      const sp = positions.value[srcId];
-      if (!sp) return;
-      const dx = tp.x - sp.x;
-      const x1 = sp.x + 28;
-      const y1 = sp.y;
-      const x2 = tp.x - 31;
-      const y2 = tp.y;
-      const c1x = x1 + dx * 0.36;
-      const c2x = x2 - dx * 0.36;
-
-      const isHoverEdge = hoveredId.value && (srcId === hoveredId.value || target.id === hoveredId.value);
-
-      let stroke = "#94a3b8";
-      let marker = "arrow-normal";
-      let width = 1.6;
-      let animated = false;
-
-      if (isHoverEdge) {
-        stroke = "#2563eb";
-        marker = "arrow-blue";
-        width = 2.6;
-      } else if (ui.enhancedVisual && target.status === "recommended") {
-        stroke = "#f59e0b";
-        marker = "arrow-amber";
-        width = 2.4;
-        animated = true;
-      } else if (ui.enhancedVisual && target.status === "failed") {
-        stroke = "#ef4444";
-        marker = "arrow-red";
-        width = 2.4;
-        animated = true;
-      }
-
-      result.push({
-        key: `${srcId}-${target.id}`,
-        srcId,
-        targetId: target.id,
-        d: `M ${x1} ${y1} C ${c1x} ${y1}, ${c2x} ${y2}, ${x2} ${y2}`,
-        stroke,
-        marker,
-        width,
-        animated,
-        opacity: hoveredId.value && !isHoverEdge ? 0.16 : 0.9
-      });
+  graph.value.edges.forEach((edge) => {
+    const from = layout.value.positions[edge.from];
+    const to = layout.value.positions[edge.to];
+    if (!from || !to) return;
+    const x1 = from.x;
+    const y1 = from.y;
+    const x2 = to.x;
+    const y2 = to.y;
+    let d;
+    if (Math.abs(x2 - x1) < 1) {
+      d = `M ${x1} ${y1 + 20} C ${x1} ${(y1 + y2) / 2}, ${x2} ${(y1 + y2) / 2}, ${x2} ${y2 - 22}`;
+    } else {
+      const dx = x2 - x1;
+      d = `M ${x1 + 20} ${y1} C ${x1 + 20 + dx * 0.4} ${y1}, ${x2 - 22 - dx * 0.4} ${y2}, ${x2 - 24} ${y2}`;
+    }
+    const active = hoveredId.value && (edge.from === hoveredId.value || edge.to === hoveredId.value);
+    result.push({
+      key: `${edge.from}->${edge.to}`,
+      d,
+      stroke: active ? "#2563eb" : "#94a3b8",
+      marker: active ? "arrow-blue" : "arrow-normal",
+      width: active ? 2.6 : 1.5,
+      opacity: hoveredId.value && !active ? 0.16 : 0.9
     });
   });
   return result;
@@ -232,42 +137,44 @@ function stopDrag() {
   dragging.value = false;
 }
 
-async function centerOn(courseId) {
+async function centerOn(nodeId) {
   await nextTick();
-  const point = positions.value[courseId];
+  const point = layout.value.positions[nodeId];
   const rect = wrapperRef.value?.getBoundingClientRect();
   if (!point || !rect) return;
   ui.graphPan = { x: rect.width / 2 - point.x * ui.graphZoom, y: rect.height / 2 - point.y * ui.graphZoom };
 }
 
 watch(
-  () => ui.locatedCourseId,
+  () => ui.locatedNodeId,
   (id) => {
     if (id) centerOn(id);
   }
 );
 
 onMounted(() => {
-  if (ui.locatedCourseId) centerOn(ui.locatedCourseId);
+  if (ui.locatedNodeId) centerOn(ui.locatedNodeId);
 });
 
 function resetView() {
-  const rect = wrapperRef.value?.getBoundingClientRect();
-  const width = rect?.width || 960;
-  ui.graphZoom = Math.min(1, Math.max(0.55, (width - 32) / 920));
-  ui.graphPan = { x: 16, y: 10 };
-  ui.locatedCourseId = null;
+  ui.graphZoom = 1;
+  ui.graphPan = { x: 10, y: 6 };
+  ui.locatedNodeId = null;
 }
 
 defineExpose({ resetView });
 </script>
 
 <template>
-  <div ref="wrapperRef" class="relative h-[780px] bg-slate-50/40 overflow-hidden">
+  <div
+    ref="wrapperRef"
+    class="relative bg-slate-50/40 overflow-hidden"
+    :style="{ height: `${layout.height}px` }"
+  >
     <svg
       class="w-full h-full graph-canvas"
       role="img"
-      aria-label="课程知识图谱"
+      aria-label="按学期展示的课程知识图谱"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointerup="stopDrag"
@@ -287,28 +194,6 @@ defineExpose({ resetView });
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
         </marker>
         <marker
-          id="arrow-amber"
-          viewBox="0 0 10 10"
-          refX="9"
-          refY="5"
-          markerWidth="6.5"
-          markerHeight="6.5"
-          orient="auto-start-reverse"
-        >
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
-        </marker>
-        <marker
-          id="arrow-red"
-          viewBox="0 0 10 10"
-          refX="9"
-          refY="5"
-          markerWidth="6.5"
-          markerHeight="6.5"
-          orient="auto-start-reverse"
-        >
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444" />
-        </marker>
-        <marker
           id="arrow-blue"
           viewBox="0 0 10 10"
           refX="9"
@@ -323,22 +208,29 @@ defineExpose({ resetView });
 
       <g :transform="`translate(${ui.graphPan.x},${ui.graphPan.y}) scale(${ui.graphZoom})`">
         <text
-          v-for="(label, index) in layerLabels"
-          :key="label"
-          :x="layerXs[index]"
-          y="28"
+          v-for="(x, index) in layout.colX"
+          :key="`semester-${index}`"
+          :x="x"
+          y="26"
           text-anchor="middle"
-          fill="#94a3b8"
-          font-size="11"
-          font-weight="600"
+          fill="#64748b"
+          font-size="12"
+          font-weight="700"
         >
-          {{ label }}
+          第{{ index + 1 }}学期
         </text>
 
-        <template v-if="ui.showPE">
-          <line x1="35" y1="640" x2="920" y2="640" stroke="#e2e8f0" stroke-dasharray="5 5" />
-          <text x="45" y="658" fill="#94a3b8" font-size="10.5" font-weight="600">体育课程路径</text>
-        </template>
+        <line
+          :x1="40"
+          :y1="layout.bandTop"
+          :x2="layout.width - 40"
+          :y2="layout.bandTop"
+          stroke="#e2e8f0"
+          stroke-dasharray="5 5"
+        />
+        <text :x="46" :y="layout.bandTop + 22" fill="#94a3b8" font-size="11" font-weight="600">
+          通识与思政课程路径（无先修关系，按开课学期排列）
+        </text>
 
         <path
           v-for="edge in edges"
@@ -349,7 +241,6 @@ defineExpose({ resetView });
           :stroke-width="edge.width"
           :marker-end="`url(#${edge.marker})`"
           :opacity="edge.opacity"
-          :class="{ 'edge-animated': edge.animated }"
         />
 
         <g
@@ -361,45 +252,48 @@ defineExpose({ resetView });
           :aria-label="node.name"
           :transform="`translate(${node.x},${node.y})`"
           :opacity="node.opacity"
-          @click.stop="emit('open', node.id)"
-          @keydown.enter.prevent="emit('open', node.id)"
-          @keydown.space.prevent="emit('open', node.id)"
+          @click.stop="emit('open', node)"
+          @keydown.enter.prevent="emit('open', node)"
+          @keydown.space.prevent="emit('open', node)"
           @mouseenter="hoveredId = node.id"
           @mouseleave="hoveredId = null"
           @focus="hoveredId = node.id"
           @blur="hoveredId = null"
         >
-          <circle v-if="node.located" r="34" fill="none" stroke="#2563eb" class="locate-ripple" />
           <circle
-            r="24"
+            v-if="node.located"
+            :r="node.radius + 10"
+            fill="none"
+            stroke="#2563eb"
+            class="locate-ripple"
+          />
+          <circle
+            :r="node.radius"
             :fill="node.fill"
             :stroke="node.stroke"
-            :stroke-width="node.strokeWidth"
-            :class="node.pulseClass"
+            :stroke-width="node.isGeneral ? 1.6 : 2"
+            :stroke-dasharray="node.isGeneral ? '4 3' : ''"
           />
-          <text y="5" text-anchor="middle" :fill="node.iconColor" font-size="14" font-weight="700">
+          <text
+            y="5"
+            text-anchor="middle"
+            :fill="node.iconColor"
+            :font-size="node.isGeneral ? 12 : 14"
+            font-weight="700"
+          >
             {{ node.icon }}
           </text>
-          <g v-if="node.tag" :transform="`translate(${node.tag.x},${node.tag.y})`">
-            <rect
-              :x="-node.tag.width / 2"
-              y="-9"
-              :width="node.tag.width"
-              height="16"
-              rx="8"
-              :fill="node.tag.fill"
-              :stroke="node.tag.stroke"
-              stroke-width="1"
-            ></rect>
-            <text x="1" y="2" text-anchor="middle" :fill="node.tag.color" font-size="9.5" font-weight="700">
-              {{ node.tag.text }}
-            </text>
-          </g>
-          <text y="40" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">
+          <text
+            :y="node.radius + 16"
+            text-anchor="middle"
+            fill="#0f172a"
+            :font-size="node.isGeneral ? 10.5 : 11.5"
+            font-weight="700"
+          >
             {{ node.shortName }}
           </text>
-          <text y="54" text-anchor="middle" fill="#64748b" font-size="10">
-            {{ node.nature }} · {{ node.statusShort }}
+          <text :y="node.radius + 29" text-anchor="middle" fill="#94a3b8" font-size="9.5">
+            {{ node.required ? "必修" : "选修" }} · {{ PLAN_STATUS_META[node.status].label }}
           </text>
         </g>
       </g>
@@ -407,12 +301,13 @@ defineExpose({ resetView });
 
     <div
       v-if="tooltip"
-      class="pointer-events-none absolute bottom-3 left-3 bg-white/95 backdrop-blur border border-slate-200 shadow-md rounded-xl px-3.5 py-2 text-xs text-slate-700"
+      class="pointer-events-none absolute bottom-3 left-3 bg-white/95 backdrop-blur border border-slate-200 shadow-md rounded-xl px-3.5 py-2 text-xs text-slate-700 max-w-[520px]"
     >
-      <span class="font-bold text-slate-900">{{ tooltip.course.name }}</span> ·
-      {{ STATUS_META[tooltip.course.status].label }} ｜ 先修：{{ tooltip.preNames }} ｜ 后续：{{
-        tooltip.nextNames
-      }}
+      <span class="font-bold text-slate-900">{{ tooltip.node.name }}</span>
+      · {{ tooltip.node.credits }} 学分 · {{ PLAN_STATUS_META[tooltip.node.status].label }}
+      <template v-if="tooltip.node.path === 'major'">
+        ｜ 先修：{{ tooltip.pre }} ｜ 后续：{{ tooltip.next }}
+      </template>
     </div>
   </div>
 </template>

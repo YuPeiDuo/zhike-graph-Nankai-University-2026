@@ -5,7 +5,8 @@ import { getCategoryLabel } from "@/services/courses";
 
 const props = defineProps({
   list: { type: Array, required: true },
-  locatedId: { type: String, default: null }
+  locatedId: { type: String, default: null },
+  graphIds: { type: Array, default: () => [] }
 });
 const emit = defineEmits(["open", "locate"]);
 
@@ -72,11 +73,13 @@ watch(
           <td class="py-3 px-4"><StatusBadge :status="course.status" /></td>
           <td class="py-3 px-4 text-right">
             <button
+              v-if="graphIds.includes(course.id)"
               class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[11px] font-medium transition"
-              @click.stop="emit('locate', course.id, course.inGraph === false ? 'table' : 'graph')"
+              @click.stop="emit('locate', course.id, 'graph')"
             >
-              {{ course.inGraph === false ? "常规定位" : "图谱定位" }}
+              图谱定位
             </button>
+            <span v-else class="text-[11px] text-slate-300">不在图谱</span>
           </td>
         </tr>
         <tr v-if="!list.length">

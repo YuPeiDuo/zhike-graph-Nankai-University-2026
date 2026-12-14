@@ -30,7 +30,7 @@ const subtitle = computed(() =>
 
 const note = computed(() =>
   model.value.official
-    ? `本页按需求未列入公共英语选修、国际学分课程、通识选修模块与体育课程；学校方案全程总计 ${formatCredits(
+    ? `本页按需求未列入公共英语选修、国际学分课程、通识选修模块、体育课程，以及公能实践、形势与政策、艺术审美、四史选修与哲学导论等课程；学校方案全程总计 ${formatCredits(
         model.value.officialTotal
       )} 学分，本页课程口径应修 ${formatCredits(totals.value.requiredCredits)} 学分。已录入课程库的课程（如数据结构、操作系统、概率论与数理统计）会与「课程检索」中的模拟修读状态实时联动。`
     : "数据来源：课程库中标记为「培养计划」的课程；修读状态与「课程检索」实时联动。"

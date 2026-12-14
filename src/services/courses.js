@@ -104,15 +104,13 @@ export function dropCourse(courses, major, course) {
   );
 }
 
-/** 课程检索常规视图的筛选与排序 */
-export function getFilteredTableCourses(
-  courses,
-  { query = "", filters, tableMajor = "全部专业", sortBy = "code" }
-) {
+/** 课程检索常规视图的筛选与排序：只展示专业必修 / 通识必修 / 专业选修三类课程 */
+export function getFilteredTableCourses(courses, { query = "", filters, sortBy = "code" }) {
   const q = query.trim().toLowerCase();
   const f = filters;
   const list = courses.filter((c) => {
-    if (tableMajor !== "全部专业" && !c.majors.includes(tableMajor)) return false;
+    if (c.category === "other") return false;
+    if (c.category === "elective" && c.subCategory === "general") return false;
     if (
       q &&
       !(
@@ -124,12 +122,9 @@ export function getFilteredTableCourses(
     ) {
       return false;
     }
-    if (f.onlyMastered && c.status !== "mastered") return false;
-    if (c.category === "required" && c.subCategory === "major" && !f.reqMajor) return false;
-    if (c.category === "required" && c.subCategory === "general" && !f.reqGeneral) return false;
-    if (c.category === "elective" && c.subCategory === "major" && !f.elecMajor) return false;
-    if (c.category === "elective" && c.subCategory === "general" && !f.elecGeneral) return false;
-    if (c.category === "other" && !f.other) return false;
+    if (!f.reqMajor && c.category === "required" && c.subCategory === "major") return false;
+    if (!f.reqGeneral && c.category === "required" && c.subCategory === "general") return false;
+    if (!f.elecMajor && c.category === "elective" && c.subCategory === "major") return false;
     return true;
   });
 
@@ -141,16 +136,6 @@ export function getFilteredTableCourses(
     return 0;
   });
   return list;
-}
-
-/** 图谱中可见的课程 */
-export function getGraphCourses(courses, { major, showPE }) {
-  return courses.filter((c) => {
-    if (c.inGraph === false) return false;
-    if (!c.majors.includes(major)) return false;
-    if (c.isPE && !showPE) return false;
-    return true;
-  });
 }
 
 /** 课程库口径的培养计划统计（其他专业回退使用） */
@@ -335,4 +320,98 @@ function buildLibraryPlanModel(courses, major) {
 export function buildPlanModel(courses, major) {
   if (PLAN_2025_SE.major === major) return buildOfficialPlanModel(courses, PLAN_2025_SE);
   return buildLibraryPlanModel(courses, major);
+}
+
+// ---------------------------------------------------------------------------
+// 课程知识图谱：按 8 个学期分列，通识 / 思政课程在下方单独一条路径
+// 节点来自培养计划，连边来自课程库中真实的先修关系（prereqs）
+// ---------------------------------------------------------------------------
+
+const GENERAL_COURSE_CODES = new Set([
+  "IPTD0024",
+  "UPRC0001",
+  "MHEC0003",
+  "MITD0003",
+  "MITD0005",
+  "UPRC0003",
+  "IPTD0025",
+  "IPTD0013",
+  "LITE0244",
+  "IPTD0023",
+  "IPTD0026"
+]);
+
+const CURRICULUM_SHORT_NAMES = {
+  思想道德与法治: "思想道德",
+  中国近现代史纲要: "史纲",
+  马克思主义基本原理: "马原",
+  毛泽东思想和中国特色社会主义理论体系概论: "毛概",
+  习近平新时代中国特色社会主义思想概论: "习概",
+  大学生心理健康: "心理健康",
+  军事技能训练: "军事技能",
+  新生研讨课: "新生研讨",
+  高级语言编程实训2: "实训2",
+  Python语言程序设计: "Python",
+  人工智能物联网导论: "AIoT",
+  "企业级AI软件设计与开发-理论与实践": "企业级AI",
+  计算机组成原理实验: "组成实验",
+  并行与分布式程序设计: "并行编程",
+  数据库系统原理: "数据库",
+  软件工程专业课导论: "软工导论",
+  软件基础与文化概论: "软基文化",
+  软件测试与维护: "软件测试",
+  "高等数学（A类）I": "高数 I",
+  "高等数学（A类）II": "高数 II",
+  大学基础物理实验: "大物实验",
+  "高级语言程序设计2-1": "高计2-1",
+  "高级语言程序设计2-2": "高计2-2",
+  概率论与数理统计: "概率论",
+  机器学习导论: "机器学习",
+  计算机组成原理: "组成原理",
+  "大学物理学（一）": "大学物理",
+  软件体系结构: "软件架构"
+};
+
+/** 构建课程检索的树状图谱数据：8 个学期列 + 通识/思政独立路径 */
+export function buildCurriculumGraph(courses, major) {
+  const model = buildPlanModel(courses, major);
+  const moduleNameByUid = {};
+  model.modules.forEach((m) => {
+    m.courses.forEach((c) => {
+      moduleNameByUid[c.uid] = m.name;
+    });
+  });
+
+  const items = model.items.map((item) => {
+    const linked = item.courseId ? getCourse(courses, item.courseId) : null;
+    return {
+      ...item,
+      id: item.code,
+      shortName: linked?.shortName || CURRICULUM_SHORT_NAMES[item.name] || item.name,
+      path: GENERAL_COURSE_CODES.has(item.code) ? "general" : "major",
+      moduleName: moduleNameByUid[item.uid] || ""
+    };
+  });
+
+  const byCourseId = new Map();
+  items.forEach((item) => {
+    if (item.courseId) byCourseId.set(item.courseId, item);
+  });
+
+  const edges = [];
+  items.forEach((item) => {
+    if (item.path === "general" || !item.courseId) return;
+    const linked = getCourse(courses, item.courseId);
+    (linked?.prereqs || []).forEach((pid) => {
+      const from = byCourseId.get(pid);
+      if (from && from.path === "major") edges.push({ from: from.id, to: item.id });
+    });
+  });
+
+  return { items, edges, semesters: model.semesterCount, model };
+}
+
+/** 根据课程库中的课程 ID 找到图谱节点（用于从课程检索定位到图谱） */
+export function findCurriculumNode(courses, major, courseId) {
+  return buildCurriculumGraph(courses, major).items.find((item) => item.courseId === courseId) || null;
 }
