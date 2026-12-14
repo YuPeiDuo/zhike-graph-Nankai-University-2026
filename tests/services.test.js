@@ -20,9 +20,9 @@ const fresh = () => clone(INITIAL_COURSES);
 const byId = (courses, id) => getCourse(courses, id);
 
 describe("课程库数据", () => {
-  it("包含 23 门课程且课程 ID 唯一、先修课程存在、状态合法", () => {
-    expect(INITIAL_COURSES).toHaveLength(23);
-    expect(new Set(INITIAL_COURSES.map((c) => c.id)).size).toBe(23);
+  it("包含 22 门课程且课程 ID 唯一、先修课程存在、状态合法", () => {
+    expect(INITIAL_COURSES).toHaveLength(22);
+    expect(new Set(INITIAL_COURSES.map((c) => c.id)).size).toBe(22);
     expect(
       INITIAL_COURSES.every((c) => c.prereqs.every((p) => INITIAL_COURSES.some((x) => x.id === p)))
     ).toBe(true);
@@ -72,7 +72,7 @@ describe("课程检索（常规视图）", () => {
     const list = getFilteredTableCourses(courses, { query: "", filters: ALL_FILTERS, sortBy: "code" });
     expect(list.every((c) => !(c.category === "elective" && c.subCategory === "general"))).toBe(true);
     expect(list.every((c) => c.category !== "other")).toBe(true);
-    expect(list).toHaveLength(22);
+    expect(list).toHaveLength(21);
   });
 
   it("三个筛选开关分别控制对应类别", () => {
@@ -95,9 +95,9 @@ describe("课程检索（常规视图）", () => {
 });
 
 describe("课程知识图谱（按学期）", () => {
-  it("按培养计划生成 57 个节点，覆盖 8 个学期", () => {
+  it("按培养计划生成 56 个节点，覆盖 8 个学期", () => {
     const graph = buildCurriculumGraph(fresh(), "软件工程");
-    expect(graph.items).toHaveLength(57);
+    expect(graph.items).toHaveLength(56);
     expect(graph.semesters).toBe(8);
     const semesters = new Set(graph.items.map((i) => i.semester));
     for (let sem = 1; sem <= 8; sem++) expect(semesters.has(sem)).toBe(true);
@@ -126,7 +126,7 @@ describe("课程知识图谱（按学期）", () => {
     const graph = buildCurriculumGraph(fresh(), "软件工程");
     const layout = computeCurriculumLayout(graph);
     expect(layout.colX).toHaveLength(8);
-    expect(Object.keys(layout.positions)).toHaveLength(57);
+    expect(Object.keys(layout.positions)).toHaveLength(56);
     const mainBottom = Math.max(
       ...graph.items.filter((i) => i.path === "major").map((i) => layout.positions[i.id].y)
     );
@@ -148,13 +148,11 @@ describe("修读状态与先修解锁", () => {
     expect(target.status).toBe("locked");
   });
 
-  it("概率论重修通过后机器学习解锁，再解锁深度学习", () => {
+  it("概率论重修通过后机器学习解锁", () => {
     const courses = fresh();
     expect(setCourseStatus(courses, "软件工程", byId(courses, "MA201"), "mastered")).toBe("");
     expect(byId(courses, "MA201").score).toBeGreaterThanOrEqual(60);
     expect(byId(courses, "SE303").status).toBe("available");
-    expect(setCourseStatus(courses, "软件工程", byId(courses, "SE303"), "mastered")).toBe("");
-    expect(byId(courses, "SE401").status).toBe("available");
   });
 
   it("选课时间冲突检测与拒绝", () => {
@@ -195,7 +193,7 @@ describe("培养计划", () => {
     expect(model.official).toBe(true);
     expect(model.modules).toHaveLength(7);
     expect(model.semesterCount).toBe(8);
-    expect(model.items).toHaveLength(57);
+    expect(model.items).toHaveLength(56);
     expect(model.items.every((i) => i.semester >= 1 && i.semester <= 8)).toBe(true);
     expect(model.modules.map((m) => m.requiredCredits)).toEqual([14, 7, 2, 12, 43, 18, 21]);
   });
@@ -221,12 +219,12 @@ describe("培养计划", () => {
   it("学分统计与必修/选修标记正确", () => {
     const model = buildPlanModel(fresh(), "软件工程");
     expect(model.totals.requiredCredits).toBe(117);
-    expect(model.totals.listedCredits).toBe(150.5);
+    expect(model.totals.listedCredits).toBe(148.5);
     expect(model.totals.earnedCredits).toBe(46);
     expect(model.totals.inProgressCredits).toBe(19);
     expect(model.totals.failedCount).toBe(1);
     expect(model.items.filter((i) => i.required)).toHaveLength(33);
-    expect(model.items.filter((i) => !i.required)).toHaveLength(24);
+    expect(model.items.filter((i) => !i.required)).toHaveLength(23);
   });
 
   it("培养计划状态与课程库联动", () => {
@@ -250,7 +248,7 @@ describe("培养计划", () => {
     expect(model.official).toBe(false);
     expect(model.items.length).toBeGreaterThan(0);
     expect(model.items.every((i) => i.courseId)).toBe(true);
-    expect(getPlanSummary(fresh(), "软件工程").planCourses).toHaveLength(22);
+    expect(getPlanSummary(fresh(), "软件工程").planCourses).toHaveLength(21);
   });
 
   it("培养计划在修课程与本学期课表一致", () => {

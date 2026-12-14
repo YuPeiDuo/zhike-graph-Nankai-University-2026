@@ -26,8 +26,28 @@ export const useCourseStore = defineStore("courses", {
       this.reset();
       const data = loadProfile(user.studentId, user.major);
       if (data) {
-        if (Array.isArray(data.courses) && data.courses.length) this.courses = data.courses;
-        if (data.notes) this.notes = data.notes;
+        // 以最新课程库为准做一次合并：新增课程会出现，已删除的课程不会残留，
+        // 已有课程保留本地的修读状态与成绩，避免旧存档把页面变回旧数据。
+        if (Array.isArray(data.courses) && data.courses.length) {
+          const saved = new Map(data.courses.map((c) => [c.id, c]));
+          this.courses = INITIAL_COURSES.map((base) => {
+            const prev = saved.get(base.id);
+            if (!prev) return clone(base);
+            return {
+              ...base,
+              status: prev.status ?? base.status,
+              score: prev.score ?? base.score,
+              schedule: prev.schedule ?? base.schedule,
+              retakeScore: prev.retakeScore
+            };
+          });
+        }
+        if (data.notes) {
+          const ids = new Set(this.courses.map((c) => c.id));
+          this.notes = Object.fromEntries(
+            Object.entries(data.notes).filter(([courseId]) => ids.has(courseId))
+          );
+        }
       }
       recomputeUnlocks(this.courses);
       this.loaded = true;

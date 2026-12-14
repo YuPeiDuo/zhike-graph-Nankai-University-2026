@@ -712,17 +712,6 @@ export const PLAN_2025_SE = {
           group: "人工智能模块（至少 2 门）"
         },
         {
-          code: "SOFTO211",
-          name: "人工智能物联网导论",
-          credits: 2,
-          semester: 6,
-          semesterText: "6",
-          required: false,
-          college: "软件学院",
-          status: "pending",
-          group: "人工智能模块（至少 2 门）"
-        },
-        {
           code: "SOFTO225",
           name: "大语言模型",
           credits: 1,

@@ -20,8 +20,12 @@ export const useTaskStore = defineStore("tasks", {
     },
     loadForProfile() {
       const user = useUserStore();
+      const courseStore = useCourseStore();
       const data = loadProfile(user.studentId, user.major);
-      this.tasks = data && Array.isArray(data.tasks) ? data.tasks : clone(INITIAL_TASKS);
+      const list = data && Array.isArray(data.tasks) ? data.tasks : clone(INITIAL_TASKS);
+      // 过滤掉关联课程已被删除的旧任务
+      const validIds = new Set(courseStore.courses.map((c) => c.id));
+      this.tasks = list.filter((task) => validIds.has(task.courseId));
     },
     add(payload) {
       const courses = useCourseStore().courses;
