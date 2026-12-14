@@ -1,19 +1,19 @@
 # 智课图谱 · 课程知识图谱与培养计划管理系统
 
 > 南开大学软件学院《前端开发实训》课程设计 · **Web 方向**
-> Vue 3 + Vite + Vue Router + Pinia 工程化项目
+> Vue 3 + Vite + Vue Router + Pinia 前端 + Node.js 后端
 
 ## 项目背景
 
-培养计划、先修关系和课程安排分散在教务系统、课件和聊天记录里，学生在选课和规划学期时很难回答三个问题：**这门课什么时候开、我能不能选、它和后面的课是什么关系？**
+培养计划、先修关系和课程安排分散在教务系统、课件和聊天记录里，学生整理自己的课程时很难回答三个问题：**这门课在哪个学期修、它属于哪个课程类型、它和后面的课是什么关系？**
 
-智课图谱把「培养计划 → 课程知识图谱 → 课表 → 任务提醒」串成一条完整的业务链路：在培养计划里看 8 个学期要修什么，在知识图谱里看先修依赖并切换修读状态，在课表里记录教室、教材和考试，在任务提醒里跟进作业与实验截止时间。
+智课图谱把「账号课程 → 培养计划 → 课程知识图谱 → 课表 → 任务提醒」串成一条完整的业务链路：每个账号从空课程开始，自己录入课程的名称、代码、学分、课程类型、学期、时间与先修关系；在培养计划里按 8 个学期查看安排，在知识图谱里查看先修关系并编辑，在课表里记录教室、教材和考试，在任务提醒里跟进作业与实验截止时间。
 
 ## 目标用户
 
 | 用户 | 场景 | 核心诉求 |
 | --- | --- | --- |
-| 软件工程 / 计算机类本科生（主要） | 每学期选课前、期末复习前 | 我该修哪些课、先修是否满足、会不会冲突 |
+| 本科生（主要） | 录入和规划自己的课程、期末复习前 | 课程如何按学期安排、先修关系如何、上课时间会不会冲突 |
 | 低年级学生 / 转专业学生 | 刚接触培养方案 | 8 个学期整体路线、必修与选修结构 |
 | 辅导员 / 课程负责人（次要） | 查看培养方案落实情况 | 模块学分完成度、挂科风险 |
 | 课程演示与答辩 | 课堂展示 | 完整流程可演示、数据可解释 |
@@ -53,15 +53,15 @@ App.vue
 ├── RouterView
 │   ├── LoginView
 │   ├── PlanView         → StatCard, ModuleProgress, PlanSemesterRow, PlanCourseChip, PlanModuleTable
-│   ├── ScheduleView
-│   ├── SearchView       → SearchSidebar, GraphCanvas | CourseTable, CustomCourseModal
+│   ├── ScheduleView     → ScheduleCourseModal
+│   ├── SearchView       → SearchSidebar, GraphCanvas | CourseTable
 │   └── TasksView
-├── CourseModal          课程详情 / 培养方案课程详情（共享弹窗）
-├── NoteModal            学习备注弹窗
+├── CourseFormModal      添加 / 编辑课程弹窗（含先修关系）
+├── NoteModal            学习备注弹窗（仅我的课表使用）
 └── ToastHost            全局提示
 ```
 
-核心业务流程：**注册 / 登录 → 培养计划（看 8 学期安排）→ 课程检索 / 知识图谱（看先修关系、切换状态、自定义加课）→ 我的课表（记录备注）→ 任务提醒（跟进作业）**。
+核心业务流程：**注册 / 登录 → 添加课程（名称 / 类别 / 课程类型 / 状态 / 成绩 / 学分 / 学期 / 时间 / 先修关系）→ 培养计划（按 8 学期与 7 种课程类型统计）→ 课程检索 / 知识图谱（查看与编辑先修关系、删除课程）→ 我的课表（记录备注）→ 任务提醒（跟进作业）**。
 
 ## 技术栈
 
@@ -73,8 +73,8 @@ App.vue
 | Pinia | 2 | 用户 / 课程 / 任务 / 界面四类共享状态 |
 | Tailwind CSS | 3.4 | 布局、响应式与设计系统 |
 | lucide-vue-next | 0.460 | 图标组件 |
-| localStorage | - | 保存登录会话（令牌 + 用户信息）与按学号隔离的学习记录 |
-| Node.js 认证后端 | 20+ | 原生 http / crypto 实现注册、登录与令牌校验，用户数据落盘 JSON |
+| localStorage | - | 保存登录会话（令牌 + 用户信息） |
+| Node.js 后端 | 20+ | 原生 http / crypto 实现注册、登录、令牌校验与学习档案接口，账号与档案落盘 JSON |
 | Vitest | 3 | 逻辑单元测试 |
 | ESLint + Prettier | 9 / 3 | 代码规范与格式化 |
 
@@ -97,7 +97,7 @@ npm run dev
 
 > 项目同时兼容 pnpm：`pnpm install && pnpm dev`。
 >
-> 开发与预览服务器已内置 `/api` 认证接口（见下方「后端与账号认证」），无需单独启动后端进程。
+> 开发与预览服务器已内置 `/api` 后端接口（认证 + 学习档案，见下方「后端与账号认证」），无需单独启动后端进程。
 
 ### 常见问题：为什么不能直接双击 index.html？
 
@@ -116,14 +116,14 @@ npm run dev
 
 | 接口 | 方法 | 说明 |
 | --- | --- | --- |
-| `/api/auth/register` | POST | 注册：校验姓名、学号（7 位数字）、密码（≥ 6 位）与确认密码；学号重复返回错误；密码经 scrypt 加盐哈希后写入 `server/data/users.json` |
+| `/api/auth/register` | POST | 注册：校验姓名、专业、学号（7 位数字）、密码（≥ 6 位）与确认密码；学号重复返回错误；密码经 scrypt 加盐哈希后写入 `server/data/users.json` |
 | `/api/auth/login` | POST | 登录：学号必须已注册且密码匹配，返回登录令牌与用户信息；未注册学号提示先注册 |
 | `/api/auth/me` | GET | 校验 `Authorization: Bearer <token>`，返回当前用户 |
 | `/api/auth/logout` | POST | 退出登录（无状态令牌，由前端清除本地会话） |
 | `/api/profile` | GET | 读取当前账号的学习档案（课程、备注、任务），新账号为空 |
 | `/api/profile` | PUT | 保存当前账号的学习档案（需携带登录令牌） |
 
-- 登录令牌使用 HMAC-SHA256 签名，有效期 7 天；密钥可用环境变量 `ZHIKE_TOKEN_SECRET` 覆盖，用户数据文件可用 `ZHIKE_USERS_FILE` 覆盖。
+- 登录令牌使用 HMAC-SHA256 签名，有效期 7 天；密钥可用环境变量 `ZHIKE_TOKEN_SECRET` 覆盖，用户数据文件可用 `ZHIKE_USERS_FILE` 覆盖，学习档案文件可用 `ZHIKE_PROFILES_FILE` 覆盖。
 - 登录页提供「登录 / 注册」两个标签：注册需填写姓名、专业、学号、密码、确认密码，注册成功后回到登录页，再用学号和密码登录；专业由用户输入，不再选择三个固定专业。
 - 每个账号注册后课程列表为空，需要自己添加课程；账号的课程、备注、任务都保存在服务端档案中，下次登录同一账号仍然保留。
 - 学习备注只能在「我的课表」页面编辑。
@@ -158,12 +158,12 @@ zhike-graph/
 │   ├── api.js                # /api/auth/* 与 /api/profile 接口处理
 │   ├── profile.js            # 学习档案读取 / 保存（profiles.json）
 │   ├── index.mjs             # 独立服务（API + dist 静态页面）
-│   └── data/users.json       # 运行时生成的账号数据（不纳入 Git）
+│   └── data/                 # 运行时生成：users.json、profiles.json（不纳入 Git）
 ├── public/
 │   └── favicon.svg
 ├── src/
 │   ├── main.js               # 创建应用、Pinia、路由、恢复登录态
-│   ├── App.vue               # 布局壳 + 数据持久化 watch
+│   ├── App.vue               # 布局壳 + 学习档案自动保存（防抖）
 │   ├── router/index.js       # 路由表与登录守卫
 │   ├── stores/
 │   │   ├── user.js           # 登录会话与当前用户
@@ -181,7 +181,7 @@ zhike-graph/
 │   │   └── utils.js          # 日期、学分格式化
 │   ├── composables/
 │   │   ├── useToast.js       # 全局提示
-│   │   └── useCourseLocate.js# 课程定位（路由跳转 + 状态设置）
+│   │   └── useCourseLocate.js# 课程定位（跳转到图谱 / 常规视图）
 │   ├── components/           # 14 个组件
 │   └── views/                # 5 个页面
 ├── tests/services.test.js    # 24 个业务逻辑测试
@@ -200,7 +200,7 @@ zhike-graph/
 | 用户账号 | 注册接口写入 | 姓名、专业、学号、加盐密码哈希，保存在 server/data/users.json（不纳入 Git） |
 | 学习档案 | 用户操作后自动保存 | 课程、备注、任务按账号保存在 server/data/profiles.json（不纳入 Git） |
 
-所有数据均为本地演示数据，不与学校教务系统连接，请勿输入真实教务密码。
+账号与学习档案保存在本机 `server/data/*.json`，登录会话保存在浏览器 localStorage；不与学校教务系统连接，请勿输入真实教务密码。
 
 ## 已知问题
 
@@ -280,9 +280,9 @@ npm test
 | Chrome / Edge DevTools | 页面调试、响应式与性能检查 |
 | Git + 远程仓库 | 版本管理与提交记录（见 `git log`） |
 | Node.js 22 + npm / pnpm | 依赖安装、开发与构建 |
-| AI 编程助手 | 辅助生成样式草稿与示例课程数据、排查构建问题；核心业务逻辑由组员逐行理解、调试并通过测试 |
+| AI 编程助手 | 辅助生成样式草稿、排查构建问题；核心业务逻辑由组员逐行理解、调试并通过测试 |
 
-演示数据与课程图标均来自项目内置 Mock 数据与 Lucide 开源图标库，未接入学校真实教务系统。
+课程初始为空，全部由用户自己添加（截图中的示例课程由演示账号录入）；图标来自 Lucide 开源图标库，未接入学校真实教务系统。
 
 ## 截图
 
@@ -305,5 +305,6 @@ npm test
 | 我的课表 | `screenshots/07-schedule.png` |
 | 课表课程时间调整 | `screenshots/15-schedule-course-modal.png` |
 | 任务提醒 | `screenshots/09-tasks.png` |
-| 自定义添加课程 | `screenshots/14-custom-course-modal.png` |
+| 添加课程（含先修关系） | `screenshots/14-custom-course-modal.png` |
+| 编辑课程 | `screenshots/10-course-modal.png` |
 | 移动端 | `screenshots/12-plan-mobile.png` |
