@@ -116,7 +116,7 @@ npm run dev
 
 | 接口 | 方法 | 说明 |
 | --- | --- | --- |
-| `/api/auth/register` | POST | 注册：校验姓名、学号（8-12 位数字）、密码（≥ 6 位）与确认密码；学号重复返回错误；密码经 scrypt 加盐哈希后写入 `server/data/users.json` |
+| `/api/auth/register` | POST | 注册：校验姓名、学号（7 位数字）、密码（≥ 6 位）与确认密码；学号重复返回错误；密码经 scrypt 加盐哈希后写入 `server/data/users.json` |
 | `/api/auth/login` | POST | 登录：学号必须已注册且密码匹配，返回登录令牌与用户信息；未注册学号提示先注册 |
 | `/api/auth/me` | GET | 校验 `Authorization: Bearer <token>`，返回当前用户 |
 | `/api/auth/logout` | POST | 退出登录（无状态令牌，由前端清除本地会话） |

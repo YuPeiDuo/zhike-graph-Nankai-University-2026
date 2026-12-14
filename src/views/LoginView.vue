@@ -39,8 +39,8 @@ function switchMode(next) {
 
 function validateLogin() {
   clearErrors();
-  if (!/^\d{8,12}$/.test(loginForm.studentId.trim())) {
-    loginErrors.studentId = "请输入 8-12 位数字学号";
+  if (!/^\d{7}$/.test(loginForm.studentId.trim())) {
+    loginErrors.studentId = "请输入 7 位数字学号";
   }
   if (!loginForm.password) {
     loginErrors.password = "请输入密码";
@@ -55,8 +55,8 @@ function validateRegister() {
   } else if (registerForm.name.trim().length > 20) {
     registerErrors.name = "姓名不能超过 20 个字符";
   }
-  if (!/^\d{8,12}$/.test(registerForm.studentId.trim())) {
-    registerErrors.studentId = "请输入 8-12 位数字学号";
+  if (!/^\d{7}$/.test(registerForm.studentId.trim())) {
+    registerErrors.studentId = "请输入 7 位数字学号";
   }
   if (registerForm.password.length < 6) {
     registerErrors.password = "密码长度不能少于 6 位";
@@ -237,7 +237,7 @@ async function submitRegister() {
             v-model="registerForm.studentId"
             type="text"
             required
-            placeholder="8-12 位数字学号"
+            placeholder="7 位数字学号"
             class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             :class="registerErrors.studentId ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200'"
           />

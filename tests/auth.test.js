@@ -15,7 +15,7 @@ import {
 
 const VALID = {
   name: "张三",
-  studentId: "2024081202",
+  studentId: "2024123",
   password: "123456",
   confirmPassword: "123456"
 };
@@ -46,7 +46,8 @@ describe("注册校验", () => {
     const users = [];
     expect(registerUser(users, { ...VALID, name: " " }).error).toContain("姓名");
     expect(registerUser(users, { ...VALID, studentId: "123" }).error).toContain("学号");
-    expect(registerUser(users, { ...VALID, studentId: "abcdefgh" }).error).toContain("学号");
+    expect(registerUser(users, { ...VALID, studentId: "abcdefg" }).error).toContain("学号");
+    expect(registerUser(users, { ...VALID, studentId: "2024081202" }).error).toContain("学号");
     expect(registerUser(users, { ...VALID, password: "123", confirmPassword: "123" }).error).toContain("6");
     expect(registerUser(users, { ...VALID, password: "123456", confirmPassword: "654321" }).error).toContain(
       "不一致"
@@ -58,7 +59,7 @@ describe("注册校验", () => {
     const users = [];
     const result = registerUser(users, VALID);
     expect(result.error).toBe("");
-    expect(result.user).toEqual({ name: "张三", studentId: "2024081202" });
+    expect(result.user).toEqual({ name: "张三", studentId: "2024123" });
     expect(users).toHaveLength(1);
     expect(users[0].salt).toBeTruthy();
     expect(users[0].hash).toBeTruthy();
@@ -77,7 +78,7 @@ describe("注册校验", () => {
 
 describe("登录校验", () => {
   it("未注册学号提示先注册", () => {
-    const result = loginUser([], { studentId: "2024081202", password: "123456" });
+    const result = loginUser([], { studentId: "2024123", password: "123456" });
     expect(result.error).toContain("尚未注册");
     expect(result.user).toBeNull();
   });
@@ -95,15 +96,15 @@ describe("登录校验", () => {
     registerUser(users, VALID);
     const result = loginUser(users, { studentId: VALID.studentId, password: VALID.password });
     expect(result.error).toBe("");
-    expect(result.user).toEqual({ name: "张三", studentId: "2024081202" });
+    expect(result.user).toEqual({ name: "张三", studentId: "2024123" });
   });
 });
 
 describe("登录令牌", () => {
   it("令牌可校验，过期或篡改后失效", () => {
     const now = 1_700_000_000_000;
-    const token = createToken({ studentId: "2024081202" }, now);
-    expect(verifyToken(token, now)?.studentId).toBe("2024081202");
+    const token = createToken({ studentId: "2024123" }, now);
+    expect(verifyToken(token, now)?.studentId).toBe("2024123");
     expect(verifyToken(token, now)).toBeTruthy();
     expect(verifyToken(token, now + 8 * 24 * 60 * 60 * 1000)).toBeNull();
     expect(verifyToken(`${token}x`, now)).toBeNull();

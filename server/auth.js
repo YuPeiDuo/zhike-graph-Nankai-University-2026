@@ -9,7 +9,7 @@ import crypto from "node:crypto";
 
 const TOKEN_SECRET = process.env.ZHIKE_TOKEN_SECRET || "zhike-graph-local-dev-secret";
 const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const STUDENT_ID_PATTERN = /^\d{8,12}$/;
+const STUDENT_ID_PATTERN = /^\d{7}$/;
 
 /** 默认用户数据文件：server/data/users.json（可用 ZHIKE_USERS_FILE 覆盖） */
 export function defaultUsersFile() {
@@ -56,7 +56,7 @@ export function registerUser(users, payload = {}) {
 
   if (!name) return { error: "请输入姓名", user: null };
   if (name.length > 20) return { error: "姓名不能超过 20 个字符", user: null };
-  if (!STUDENT_ID_PATTERN.test(studentId)) return { error: "请输入 8-12 位数字学号", user: null };
+  if (!STUDENT_ID_PATTERN.test(studentId)) return { error: "请输入 7 位数字学号", user: null };
   if (!password) return { error: "请输入密码", user: null };
   if (password.length < 6) return { error: "密码长度不能少于 6 位", user: null };
   if (password.length > 64) return { error: "密码长度不能超过 64 位", user: null };
@@ -81,7 +81,7 @@ export function loginUser(users, payload = {}) {
   const studentId = String(payload.studentId ?? "").trim();
   const password = String(payload.password ?? "");
 
-  if (!STUDENT_ID_PATTERN.test(studentId)) return { error: "请输入 8-12 位数字学号", user: null };
+  if (!STUDENT_ID_PATTERN.test(studentId)) return { error: "请输入 7 位数字学号", user: null };
   if (!password) return { error: "请输入密码", user: null };
 
   const user = users.find((item) => item.studentId === studentId);
