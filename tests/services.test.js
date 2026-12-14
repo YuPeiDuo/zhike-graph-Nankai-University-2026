@@ -119,7 +119,9 @@ describe("课程知识图谱（按学期）", () => {
     expect(hasEdge("SOFTO168", "SOFTO161")).toBe(true); // 数据结构 → 算法导论
     expect(hasEdge("AMTD0033", "SOFTO006")).toBe(true); // 高数 I → 离散数学
     expect(hasEdge("SOFTO218", "SOFTO182")).toBe(true); // 概率论 → 机器学习导论
-    expect(graph.edges.length).toBe(14);
+    expect(hasEdge("SOFTO022", "SOFTO007")).toBe(true); // 软件工程 → 软件体系结构
+    expect(hasEdge("SOFTO050", "SOFTO050")).toBe(false);
+    expect(graph.edges.length).toBe(54);
   });
 
   it("布局为 8 列，通识路径位于主区域下方", () => {
@@ -225,6 +227,14 @@ describe("培养计划", () => {
     expect(model.totals.failedCount).toBe(1);
     expect(model.items.filter((i) => i.required)).toHaveLength(33);
     expect(model.items.filter((i) => !i.required)).toHaveLength(23);
+  });
+
+  it("培养计划课程可以单独修改状态", () => {
+    const base = buildPlanModel(fresh(), "软件工程");
+    expect(base.items.find((i) => i.code === "SOFTO050").status).toBe("pending");
+    const model = buildPlanModel(fresh(), "软件工程", { SOFTO050: "in_progress" });
+    expect(model.items.find((i) => i.code === "SOFTO050").status).toBe("in_progress");
+    expect(model.totals.inProgressCredits).toBe(25);
   });
 
   it("培养计划状态与课程库联动", () => {

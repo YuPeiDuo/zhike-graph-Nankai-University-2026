@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { INITIAL_COURSES, INITIAL_NOTES } from "@/data/courses";
 import { recomputeUnlocks, setCourseStatus, dropCourse } from "@/services/courses";
 import { loadProfile } from "@/services/storage";
+import { PLAN_STATUS_META } from "@/data/plan";
 import { clone } from "@/services/utils";
 import { useUserStore } from "./user";
 
@@ -10,6 +11,8 @@ export const useCourseStore = defineStore("courses", {
   state: () => ({
     courses: clone(INITIAL_COURSES),
     notes: clone(INITIAL_NOTES),
+    // 培养计划中未关联课程库的课程，其修读状态单独保存在这里（按课程代码）
+    planStatus: {},
     loaded: false
   }),
   getters: {
@@ -20,6 +23,7 @@ export const useCourseStore = defineStore("courses", {
     reset() {
       this.courses = clone(INITIAL_COURSES);
       this.notes = clone(INITIAL_NOTES);
+      this.planStatus = {};
     },
     loadForProfile() {
       const user = useUserStore();
@@ -48,6 +52,9 @@ export const useCourseStore = defineStore("courses", {
             Object.entries(data.notes).filter(([courseId]) => ids.has(courseId))
           );
         }
+        if (data.planStatus && typeof data.planStatus === "object") {
+          this.planStatus = { ...data.planStatus };
+        }
       }
       recomputeUnlocks(this.courses);
       this.loaded = true;
@@ -64,6 +71,11 @@ export const useCourseStore = defineStore("courses", {
     },
     saveNote(id, note) {
       this.notes[id] = { ...note };
+    },
+    setPlanStatus(code, status) {
+      if (!Object.hasOwn(PLAN_STATUS_META, status)) return "无效状态";
+      this.planStatus[code] = status;
+      return "";
     }
   }
 });

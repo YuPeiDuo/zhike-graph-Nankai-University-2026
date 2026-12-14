@@ -20,7 +20,7 @@ export function useCourseLocate() {
     ui.query = "";
 
     if (mode === "graph") {
-      const node = findCurriculumNode(courses.courses, user.major, courseId);
+      const node = findCurriculumNode(courses.courses, user.major, courseId, courses.planStatus);
       if (node) {
         ui.graphZoom = 1;
         ui.graphPan = { x: 10, y: 6 };

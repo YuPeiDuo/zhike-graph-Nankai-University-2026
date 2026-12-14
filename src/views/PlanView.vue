@@ -17,7 +17,7 @@ const courseStore = useCourseStore();
 const user = useUserStore();
 const ui = useUiStore();
 
-const model = computed(() => buildPlanModel(courseStore.courses, user.major));
+const model = computed(() => buildPlanModel(courseStore.courses, user.major, courseStore.planStatus));
 const totals = computed(() => model.value.totals);
 const semesters = computed(() => Array.from({ length: model.value.semesterCount }, (_, i) => i + 1));
 const mode = computed(() => (ui.planViewMode === "module" ? "module" : "semester"));

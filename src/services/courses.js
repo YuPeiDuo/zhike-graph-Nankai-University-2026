@@ -170,9 +170,12 @@ export function mapCourseStatusToPlan(status) {
   return "pending";
 }
 
-function resolvePlanItemStatus(courses, item) {
+function resolvePlanItemStatus(courses, item, overrides = {}) {
   const linked = item.courseId ? getCourse(courses, item.courseId) : null;
   if (linked) return mapCourseStatusToPlan(linked.status);
+  if (overrides[item.code] && Object.hasOwn(PLAN_STATUS_META, overrides[item.code])) {
+    return overrides[item.code];
+  }
   return Object.hasOwn(PLAN_STATUS_META, item.status) ? item.status : "pending";
 }
 
@@ -183,12 +186,12 @@ function resolvePlanItemScore(courses, item) {
 }
 
 /** 把培养方案中的一条课程补全为页面使用的课程项：状态/成绩读取课程库，其余取方案数据 */
-function decoratePlanItem(courses, item, uid) {
+function decoratePlanItem(courses, item, uid, overrides = {}) {
   return {
     ...item,
     uid,
     required: item.required !== false,
-    status: resolvePlanItemStatus(courses, item),
+    status: resolvePlanItemStatus(courses, item, overrides),
     score: resolvePlanItemScore(courses, item)
   };
 }
@@ -230,13 +233,13 @@ function finalizePlanModel(model) {
   return { ...model, items, uidMap, totals, avgScore, pct, semesterCount };
 }
 
-function buildOfficialPlanModel(courses, plan) {
+function buildOfficialPlanModel(courses, plan, overrides = {}) {
   const modules = plan.modules.map((m) => ({
     id: m.id,
     name: m.name,
     kind: m.kind,
     requiredCredits: m.requiredCredits,
-    courses: m.courses.map((c, idx) => decoratePlanItem(courses, c, `${m.id}-${idx}`))
+    courses: m.courses.map((c, idx) => decoratePlanItem(courses, c, `${m.id}-${idx}`, overrides))
   }));
   return finalizePlanModel({
     official: true,
@@ -251,7 +254,7 @@ function buildOfficialPlanModel(courses, plan) {
   });
 }
 
-function buildLibraryPlanModel(courses, major) {
+function buildLibraryPlanModel(courses, major, overrides = {}) {
   const planCourses = getPlanSummary(courses, major).planCourses;
   const defs = [
     {
@@ -297,7 +300,8 @@ function buildLibraryPlanModel(courses, major) {
             score: c.score,
             group: ""
           },
-          `${d.id}-${c.id}`
+          `${d.id}-${c.id}`,
+          overrides
         )
       );
       return { id: d.id, name: d.name, kind: d.kind, requiredCredits: sumPlanCredits(list), courses: list };
@@ -317,9 +321,9 @@ function buildLibraryPlanModel(courses, major) {
   });
 }
 
-export function buildPlanModel(courses, major) {
-  if (PLAN_2025_SE.major === major) return buildOfficialPlanModel(courses, PLAN_2025_SE);
-  return buildLibraryPlanModel(courses, major);
+export function buildPlanModel(courses, major, overrides = {}) {
+  if (PLAN_2025_SE.major === major) return buildOfficialPlanModel(courses, PLAN_2025_SE, overrides);
+  return buildLibraryPlanModel(courses, major, overrides);
 }
 
 // ---------------------------------------------------------------------------
@@ -373,8 +377,8 @@ const CURRICULUM_SHORT_NAMES = {
 };
 
 /** 构建课程检索的树状图谱数据：8 个学期列 + 通识/思政独立路径 */
-export function buildCurriculumGraph(courses, major) {
-  const model = buildPlanModel(courses, major);
+export function buildCurriculumGraph(courses, major, overrides = {}) {
+  const model = buildPlanModel(courses, major, overrides);
   const moduleNameByUid = {};
   model.modules.forEach((m) => {
     m.courses.forEach((c) => {
@@ -393,18 +397,14 @@ export function buildCurriculumGraph(courses, major) {
     };
   });
 
-  const byCourseId = new Map();
-  items.forEach((item) => {
-    if (item.courseId) byCourseId.set(item.courseId, item);
-  });
+  const byCode = new Map(items.map((item) => [item.code, item]));
 
   const edges = [];
   items.forEach((item) => {
-    if (item.path === "general" || !item.courseId) return;
-    const linked = getCourse(courses, item.courseId);
-    (linked?.prereqs || []).forEach((pid) => {
-      const from = byCourseId.get(pid);
-      if (from && from.path === "major") edges.push({ from: from.id, to: item.id });
+    if (item.path === "general") return;
+    (item.prereqs || []).forEach((code) => {
+      const from = byCode.get(code);
+      if (from && from.path === "major") edges.push({ from: from.code, to: item.code });
     });
   });
 
@@ -412,6 +412,8 @@ export function buildCurriculumGraph(courses, major) {
 }
 
 /** 根据课程库中的课程 ID 找到图谱节点（用于从课程检索定位到图谱） */
-export function findCurriculumNode(courses, major, courseId) {
-  return buildCurriculumGraph(courses, major).items.find((item) => item.courseId === courseId) || null;
+export function findCurriculumNode(courses, major, courseId, overrides = {}) {
+  return (
+    buildCurriculumGraph(courses, major, overrides).items.find((item) => item.courseId === courseId) || null
+  );
 }

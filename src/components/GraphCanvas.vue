@@ -15,7 +15,7 @@ const ui = useUiStore();
 const wrapperRef = ref(null);
 const hoveredId = ref(null);
 
-const graph = computed(() => buildCurriculumGraph(courseStore.courses, user.major));
+const graph = computed(() => buildCurriculumGraph(courseStore.courses, user.major, courseStore.planStatus));
 const layout = computed(() => computeCurriculumLayout(graph.value));
 
 const statusStyle = {

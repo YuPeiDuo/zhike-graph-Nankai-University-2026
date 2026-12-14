@@ -64,6 +64,7 @@ export const PLAN_2025_SE = {
           semesterText: "1",
           required: true,
           college: "马克思主义基础理论教学部",
+          prereqs: [],
           status: "mastered",
           score: 90
         },
@@ -75,6 +76,7 @@ export const PLAN_2025_SE = {
           semesterText: "1",
           required: true,
           college: "教务部",
+          prereqs: [],
           status: "mastered",
           score: 92
         },
@@ -86,6 +88,7 @@ export const PLAN_2025_SE = {
           semesterText: "2",
           required: true,
           college: "马克思主义基础理论教学部",
+          prereqs: [],
           status: "mastered",
           score: 85
         },
@@ -97,6 +100,7 @@ export const PLAN_2025_SE = {
           semesterText: "3",
           required: true,
           college: "马克思主义基础理论教学部",
+          prereqs: [],
           status: "in_progress",
           courseId: "GE102"
         },
@@ -108,6 +112,7 @@ export const PLAN_2025_SE = {
           semesterText: "4",
           required: true,
           college: "马克思主义基础理论教学部",
+          prereqs: [],
           status: "pending"
         },
         {
@@ -118,6 +123,7 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: true,
           college: "马克思主义基础理论教学部",
+          prereqs: [],
           status: "pending"
         }
       ]
@@ -136,6 +142,7 @@ export const PLAN_2025_SE = {
           semesterText: "1",
           required: true,
           college: "心理健康教育中心",
+          prereqs: [],
           status: "mastered",
           score: 91
         },
@@ -147,6 +154,7 @@ export const PLAN_2025_SE = {
           semesterText: "1",
           required: true,
           college: "军事教研室",
+          prereqs: [],
           status: "mastered",
           score: 88
         },
@@ -158,6 +166,7 @@ export const PLAN_2025_SE = {
           semesterText: "2",
           required: true,
           college: "军事教研室",
+          prereqs: [],
           status: "mastered",
           score: 90
         },
@@ -169,6 +178,7 @@ export const PLAN_2025_SE = {
           semesterText: "2",
           required: true,
           college: "教务部",
+          prereqs: [],
           status: "mastered",
           score: 93
         }
@@ -188,6 +198,7 @@ export const PLAN_2025_SE = {
           semesterText: "3",
           required: true,
           college: "文学院",
+          prereqs: [],
           status: "pending"
         }
       ]
@@ -206,6 +217,7 @@ export const PLAN_2025_SE = {
           semesterText: "1",
           required: true,
           college: "高等数学教学部",
+          prereqs: [],
           status: "mastered",
           courseId: "MA101"
         },
@@ -217,6 +229,7 @@ export const PLAN_2025_SE = {
           semesterText: "2",
           required: true,
           college: "高等数学教学部",
+          prereqs: ["AMTD0033"],
           status: "mastered",
           score: 84
         },
@@ -228,6 +241,7 @@ export const PLAN_2025_SE = {
           semesterText: "3",
           required: true,
           college: "大学物理及实验",
+          prereqs: ["ELECO203"],
           status: "pending"
         }
       ]
@@ -246,6 +260,7 @@ export const PLAN_2025_SE = {
           semesterText: "8",
           required: true,
           college: "软件学院",
+          prereqs: ["SOFTO201", "SOFTO018"],
           status: "pending"
         },
         {
@@ -256,6 +271,7 @@ export const PLAN_2025_SE = {
           semesterText: "3",
           required: true,
           college: "软件学院",
+          prereqs: ["AMTD0033"],
           status: "in_progress",
           courseId: "SE201"
         },
@@ -267,6 +283,7 @@ export const PLAN_2025_SE = {
           semesterText: "3",
           required: true,
           college: "软件学院",
+          prereqs: ["COSCO002", "COSCO039"],
           status: "in_progress",
           courseId: "SE202"
         },
@@ -278,6 +295,7 @@ export const PLAN_2025_SE = {
           semesterText: "4",
           required: true,
           college: "软件学院",
+          prereqs: ["SOFTO168", "SOFTO006"],
           status: "pending",
           courseId: "SE204"
         },
@@ -289,6 +307,7 @@ export const PLAN_2025_SE = {
           semesterText: "4",
           required: true,
           college: "软件学院",
+          prereqs: ["SOFTO218", "SOFTO168"],
           status: "pending",
           courseId: "SE303"
         },
@@ -300,6 +319,7 @@ export const PLAN_2025_SE = {
           semesterText: "4",
           required: true,
           college: "软件学院",
+          prereqs: ["COSCO002"],
           status: "pending"
         },
         {
@@ -311,6 +331,7 @@ export const PLAN_2025_SE = {
           term: "夏",
           required: true,
           college: "软件学院",
+          prereqs: [],
           status: "mastered",
           score: 90
         },
@@ -323,6 +344,7 @@ export const PLAN_2025_SE = {
           term: "夏",
           required: true,
           college: "软件学院",
+          prereqs: ["SOFTO022"],
           status: "mastered",
           score: 92
         },
@@ -334,6 +356,7 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: true,
           college: "软件学院",
+          prereqs: ["SOFTO168", "SOFTO060", "SOFTO222"],
           status: "pending",
           courseId: "SE301"
         },
@@ -345,6 +368,7 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: true,
           college: "软件学院",
+          prereqs: ["SOFTO168", "SOFTO213"],
           status: "pending",
           courseId: "SE203"
         },
@@ -356,6 +380,7 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: true,
           college: "软件学院",
+          prereqs: ["SOFTO168"],
           status: "in_progress"
         },
         {
@@ -366,6 +391,7 @@ export const PLAN_2025_SE = {
           semesterText: "6",
           required: true,
           college: "软件学院",
+          prereqs: ["SOFTO022"],
           status: "pending"
         },
         {
@@ -376,6 +402,7 @@ export const PLAN_2025_SE = {
           semesterText: "6",
           required: true,
           college: "软件学院",
+          prereqs: ["SOFTO022", "SOFTO223"],
           status: "pending"
         },
         {
@@ -386,6 +413,7 @@ export const PLAN_2025_SE = {
           semesterText: "6",
           required: true,
           college: "软件学院",
+          prereqs: ["SOFTO022"],
           status: "pending"
         }
       ]
@@ -404,6 +432,7 @@ export const PLAN_2025_SE = {
           semesterText: "1",
           required: true,
           college: "人工智能学院",
+          prereqs: [],
           status: "mastered",
           courseId: "MA102"
         },
@@ -415,6 +444,7 @@ export const PLAN_2025_SE = {
           semesterText: "1",
           required: true,
           college: "计算机学院",
+          prereqs: [],
           status: "mastered",
           score: 88
         },
@@ -426,6 +456,7 @@ export const PLAN_2025_SE = {
           semesterText: "2",
           required: true,
           college: "计算机学院",
+          prereqs: ["COSCO002"],
           status: "mastered",
           score: 87
         },
@@ -437,6 +468,7 @@ export const PLAN_2025_SE = {
           semesterText: "2",
           required: true,
           college: "电子信息与光学工程学院",
+          prereqs: ["AMTD0033"],
           status: "mastered",
           score: 82
         },
@@ -448,6 +480,7 @@ export const PLAN_2025_SE = {
           semesterText: "2",
           required: true,
           college: "软件学院",
+          prereqs: ["AMTD0033", "AMTD0034", "ARIN0014"],
           status: "failed",
           courseId: "MA201"
         }
@@ -468,6 +501,7 @@ export const PLAN_2025_SE = {
           term: "夏",
           required: false,
           college: "软件学院",
+          prereqs: [],
           status: "mastered",
           score: 91,
           group: "专业选修模块（至少 1 门）"
@@ -480,6 +514,7 @@ export const PLAN_2025_SE = {
           semesterText: "3",
           required: false,
           college: "软件学院",
+          prereqs: [],
           status: "pending",
           group: "专业选修模块（至少 1 门）"
         },
@@ -491,6 +526,7 @@ export const PLAN_2025_SE = {
           semesterText: "4",
           required: false,
           college: "软件学院",
+          prereqs: [],
           status: "pending",
           group: "专业选修模块（至少 1 门）"
         },
@@ -502,6 +538,7 @@ export const PLAN_2025_SE = {
           semesterText: "6 或 8",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO162"],
           status: "pending",
           group: "专业选修模块（至少 1 门）"
         },
@@ -513,6 +550,7 @@ export const PLAN_2025_SE = {
           semesterText: "4",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO168"],
           status: "pending",
           courseId: "SE205",
           group: "计算机基础模块（至少 2 门）"
@@ -525,6 +563,7 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO168", "AMTD0034"],
           status: "pending",
           group: "计算机基础模块（至少 2 门）"
         },
@@ -536,6 +575,7 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO171"],
           status: "pending",
           courseId: "SE206",
           group: "计算机基础模块（至少 2 门）"
@@ -548,6 +588,7 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO171", "SOFTO006"],
           status: "pending",
           courseId: "SE302",
           group: "计算机基础模块（至少 2 门）"
@@ -560,6 +601,7 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO213"],
           status: "pending",
           group: "计算机基础模块（至少 2 门）"
         },
@@ -571,6 +613,7 @@ export const PLAN_2025_SE = {
           semesterText: "7",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO168"],
           status: "pending",
           group: "计算机基础模块（至少 2 门）"
         },
@@ -582,6 +625,7 @@ export const PLAN_2025_SE = {
           semesterText: "7",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO171"],
           status: "pending",
           group: "计算机基础模块（至少 2 门）"
         },
@@ -593,6 +637,7 @@ export const PLAN_2025_SE = {
           semesterText: "2",
           required: false,
           college: "软件学院",
+          prereqs: ["COSCO002"],
           status: "mastered",
           score: 93,
           group: "软件工程实训模块（至少 2 门）"
@@ -606,6 +651,7 @@ export const PLAN_2025_SE = {
           term: "夏",
           required: false,
           college: "软件学院",
+          prereqs: ["COSCO039"],
           status: "in_progress",
           courseId: "SOFTO215",
           group: "软件工程实训模块（至少 2 门）"
@@ -618,6 +664,7 @@ export const PLAN_2025_SE = {
           semesterText: "3",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO168", "SOFTO173"],
           status: "in_progress",
           courseId: "SE207",
           group: "软件工程实训模块（至少 2 门）"
@@ -630,6 +677,7 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO179"],
           status: "pending",
           group: "软件工程实训模块（至少 2 门）"
         },
@@ -641,6 +689,7 @@ export const PLAN_2025_SE = {
           semesterText: "4",
           required: false,
           college: "软件学院",
+          prereqs: ["COSCO002"],
           status: "pending",
           group: "软件编程与设计模块（至少 1 门）"
         },
@@ -652,6 +701,7 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: false,
           college: "软件学院",
+          prereqs: ["COSCO002"],
           status: "in_progress",
           courseId: "SOFTO173",
           group: "软件编程与设计模块（至少 1 门）"
@@ -664,6 +714,7 @@ export const PLAN_2025_SE = {
           semesterText: "5",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO171"],
           status: "pending",
           group: "软件编程与设计模块（至少 1 门）"
         },
@@ -675,6 +726,7 @@ export const PLAN_2025_SE = {
           semesterText: "6",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO171"],
           status: "pending",
           group: "软件编程与设计模块（至少 1 门）"
         },
@@ -686,6 +738,7 @@ export const PLAN_2025_SE = {
           semesterText: "7",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO182", "SOFTO218"],
           status: "pending",
           group: "人工智能模块（至少 2 门）"
         },
@@ -697,6 +750,7 @@ export const PLAN_2025_SE = {
           semesterText: "6",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO173", "SOFTO203"],
           status: "pending",
           group: "人工智能模块（至少 2 门）"
         },
@@ -708,6 +762,7 @@ export const PLAN_2025_SE = {
           semesterText: "6",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO182"],
           status: "pending",
           group: "人工智能模块（至少 2 门）"
         },
@@ -719,6 +774,7 @@ export const PLAN_2025_SE = {
           semesterText: "6",
           required: false,
           college: "软件学院",
+          prereqs: ["SOFTO182", "SOFTO168"],
           status: "pending",
           group: "人工智能模块（至少 2 门）"
         }

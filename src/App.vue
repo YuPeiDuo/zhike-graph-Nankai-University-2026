@@ -16,12 +16,13 @@ const taskStore = useTaskStore();
 
 // 课程状态、学习备注、任务变化时写入当前学号 + 专业的本地存档
 watch(
-  () => [courseStore.courses, courseStore.notes, taskStore.tasks],
+  () => [courseStore.courses, courseStore.notes, courseStore.planStatus, taskStore.tasks],
   () => {
     if (!user.loggedIn) return;
     saveProfile(user.studentId, user.major, {
       courses: courseStore.courses,
       notes: courseStore.notes,
+      planStatus: courseStore.planStatus,
       tasks: taskStore.tasks
     });
   },
