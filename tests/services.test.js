@@ -20,9 +20,9 @@ const fresh = () => clone(INITIAL_COURSES);
 const byId = (courses, id) => getCourse(courses, id);
 
 describe("课程库数据", () => {
-  it("包含 25 门课程且课程 ID 唯一、先修课程存在、状态合法", () => {
-    expect(INITIAL_COURSES).toHaveLength(25);
-    expect(new Set(INITIAL_COURSES.map((c) => c.id)).size).toBe(25);
+  it("包含 23 门课程且课程 ID 唯一、先修课程存在、状态合法", () => {
+    expect(INITIAL_COURSES).toHaveLength(23);
+    expect(new Set(INITIAL_COURSES.map((c) => c.id)).size).toBe(23);
     expect(
       INITIAL_COURSES.every((c) => c.prereqs.every((p) => INITIAL_COURSES.some((x) => x.id === p)))
     ).toBe(true);
@@ -160,16 +160,16 @@ describe("修读状态与先修解锁", () => {
   it("选课时间冲突检测与拒绝", () => {
     const courses = fresh();
     expect(
-      findScheduleConflict(courses, "软件工程", byId(courses, "EK101"), [{ day: 3, start: 7, span: 2 }]).id
+      findScheduleConflict(courses, "软件工程", byId(courses, "MA201"), [{ day: 3, start: 7, span: 2 }]).id
     ).toBe("SE201");
     expect(
-      findScheduleConflict(courses, "软件工程", byId(courses, "EK101"), [{ day: 1, start: 1, span: 2 }])
+      findScheduleConflict(courses, "软件工程", byId(courses, "MA201"), [{ day: 1, start: 1, span: 2 }])
     ).toBeUndefined();
 
-    const course = byId(courses, "EK101");
+    const course = byId(courses, "MA201");
     course.schedule = [{ day: 3, start: 7, span: 2 }];
     expect(setCourseStatus(courses, "软件工程", course, "in_progress")).not.toBe("");
-    expect(course.status).toBe("available");
+    expect(course.status).toBe("failed");
   });
 
   it("退选重修课程后恢复挂科成绩", () => {
@@ -250,7 +250,7 @@ describe("培养计划", () => {
     expect(model.official).toBe(false);
     expect(model.items.length).toBeGreaterThan(0);
     expect(model.items.every((i) => i.courseId)).toBe(true);
-    expect(getPlanSummary(fresh(), "软件工程").planCourses).toHaveLength(24);
+    expect(getPlanSummary(fresh(), "软件工程").planCourses).toHaveLength(22);
   });
 
   it("培养计划在修课程与本学期课表一致", () => {

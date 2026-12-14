@@ -2,7 +2,7 @@
 import { clone } from "./utils";
 
 const USER_KEY = "zhike_graph_user_v1";
-const PROFILE_PREFIX = "zhike_graph_profile_v3";
+const PROFILE_PREFIX = "zhike_graph_profile_v4";
 
 export function loadUser() {
   try {

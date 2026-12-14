@@ -11,8 +11,8 @@ export function computeCurriculumLayout(graph) {
   });
 
   const MAIN_START = 56;
-  const MAIN_GAP = 66;
-  const GENERAL_GAP = 50;
+  const MAIN_GAP = 74;
+  const GENERAL_GAP = 66;
   const maxMain = Math.max(1, ...main.map((list) => list.length));
   const maxGeneral = Math.max(1, ...general.map((list) => list.length));
   const bandTop = MAIN_START + (maxMain - 1) * MAIN_GAP + 64;
