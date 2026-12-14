@@ -1,35 +1,70 @@
 import { defineStore } from "pinia";
-import { loadUser, saveUser } from "@/services/storage";
+import { api } from "@/services/api";
+import { loadSession, saveSession, clearSession as clearStoredSession } from "@/services/storage";
 
-/** 当前登录用户与专业选择 */
+/** 本项目只面向软件工程一个专业，不再提供专业选择 */
+export const FIXED_MAJOR = "软件工程";
+
+/** 当前登录用户：注册 / 登录都由后端接口完成，本地只保存登录会话 */
 export const useUserStore = defineStore("user", {
   state: () => ({
-    name: "林知远",
-    studentId: "2024081201",
-    major: "软件工程",
+    name: "",
+    studentId: "",
+    major: FIXED_MAJOR,
+    token: "",
     loggedIn: false
   }),
   getters: {
-    displayName: (state) => `${state.name} · ${state.major}`
+    displayName: (state) => state.name || "同学"
   },
   actions: {
     hydrate() {
-      const saved = loadUser();
-      if (saved && saved.loggedIn) Object.assign(this, saved);
+      const session = loadSession();
+      if (session?.token && session?.user?.studentId) {
+        this.token = session.token;
+        this.studentId = session.user.studentId;
+        this.name = session.user.name || "";
+        this.major = FIXED_MAJOR;
+        this.loggedIn = true;
+      }
     },
-    login({ studentId, major }) {
-      this.studentId = studentId;
-      this.major = major;
-      this.name = studentId === "2024081201" ? "林知远" : "演示学生";
+    async verifySession() {
+      if (!this.token) return false;
+      const result = await api.me(this.token);
+      if (result.error) {
+        this.resetSession();
+        return false;
+      }
+      this.name = result.user.name;
+      this.studentId = result.user.studentId;
+      return true;
+    },
+    register(payload) {
+      return api.register(payload);
+    },
+    async login({ studentId, password }) {
+      const result = await api.login({ studentId, password });
+      if (result.error) return result;
+      this.token = result.token;
+      this.studentId = result.user.studentId;
+      this.name = result.user.name;
+      this.major = FIXED_MAJOR;
       this.loggedIn = true;
-      saveUser(this.$state);
+      saveSession({ token: result.token, user: result.user });
+      return result;
     },
-    logout() {
+    async logout() {
+      const token = this.token;
+      this.resetSession();
+      if (token) await api.logout(token);
+    },
+    resetSession() {
+      this.name = "";
+      this.studentId = "";
+      this.token = "";
+      this.major = FIXED_MAJOR;
       this.loggedIn = false;
-      saveUser(this.$state);
-    },
-    persist() {
-      saveUser(this.$state);
+      clearStoredSession();
     }
   }
 });

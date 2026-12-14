@@ -14,6 +14,15 @@ const browserGlobals = {
   navigator: "readonly"
 };
 
+const nodeGlobals = {
+  process: "readonly",
+  Buffer: "readonly",
+  console: "readonly",
+  setTimeout: "readonly",
+  URL: "readonly",
+  fetch: "readonly"
+};
+
 export default [
   { ignores: ["dist/**", "node_modules/**", "coverage/**"] },
   js.configs.recommended,
@@ -35,6 +44,12 @@ export default [
       "vue/first-attribute-linebreak": "off",
       "vue/html-closing-bracket-newline": "off",
       "no-unused-vars": ["warn", { argsIgnorePattern: "^_" }]
+    }
+  },
+  {
+    files: ["server/**/*.{js,mjs}", "vite.config.js", "scripts/**/*.{js,mjs}"],
+    languageOptions: {
+      globals: nodeGlobals
     }
   },
   {

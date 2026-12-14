@@ -1,23 +1,31 @@
-/** 智课图谱 · 本地存储（登录状态与按学号/专业隔离的学习记录） */
+/** 智课图谱 · 本地存储（登录会话与按学号隔离的学习记录） */
 import { clone } from "./utils";
 
-const USER_KEY = "zhike_graph_user_v1";
+const SESSION_KEY = "zhike_graph_session_v1";
 const PROFILE_PREFIX = "zhike_graph_profile_v5";
 
-export function loadUser() {
+export function loadSession() {
   try {
-    const raw = localStorage.getItem(USER_KEY);
+    const raw = localStorage.getItem(SESSION_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
 }
 
-export function saveUser(user) {
+export function saveSession(session) {
   try {
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   } catch {
     /* 本地存储不可用时仅当前页面有效 */
+  }
+}
+
+export function clearSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch {
+    /* 忽略存储异常 */
   }
 }
 

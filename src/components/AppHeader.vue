@@ -23,9 +23,9 @@ const links = [
 
 const pendingTasks = computed(() => tasks.tasks.filter((t) => !t.done).length);
 
-function logout() {
+async function logout() {
   ui.closeModals();
-  user.logout();
+  await user.logout();
   showToast("已退出当前账号", "info");
   router.push({ name: "login" });
 }
@@ -71,11 +71,11 @@ function logout() {
         </div>
         <button
           class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 flex items-center gap-1 transition"
-          title="切换账号 / 登录页"
+          title="退出当前账号"
           @click="logout"
         >
           <LogOut class="w-3.5 h-3.5" />
-          <span class="hidden sm:inline">登录页</span>
+          <span class="hidden sm:inline">退出登录</span>
         </button>
         <button
           class="md:hidden p-1.5 rounded-lg hover:bg-slate-100 text-slate-600"

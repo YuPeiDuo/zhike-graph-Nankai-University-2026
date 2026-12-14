@@ -3,11 +3,12 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "智课图谱 · 课程知识图谱与培养计划管理系统（Vue 3 + Vite + Vue Router + Pinia）",
+  "description": "智课图谱 · 课程知识图谱与培养计划管理系统（Vue 3 + Vite + Vue Router + Pinia + Node 认证后端）",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "start": "node server/index.mjs",
     "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write ."
