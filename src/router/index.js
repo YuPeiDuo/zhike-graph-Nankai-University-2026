@@ -28,12 +28,6 @@ const routes = [
     meta: { title: "课程检索" }
   },
   {
-    path: "/selection",
-    name: "selection",
-    component: () => import("@/views/SelectionView.vue"),
-    meta: { title: "选课中心" }
-  },
-  {
     path: "/tasks",
     name: "tasks",
     component: () => import("@/views/TasksView.vue"),

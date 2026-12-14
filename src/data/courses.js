@@ -664,5 +664,11 @@ export const STATUS_META = {
     short: "需巩固",
     badge: "bg-rose-100 text-rose-700 border-rose-300",
     dot: "#ef4444"
+  },
+  pending: {
+    label: "未修",
+    short: "未修",
+    badge: "bg-slate-100 text-slate-500 border-slate-300",
+    dot: "#94a3b8"
   }
 };

@@ -3,7 +3,8 @@ import { defineStore } from "pinia";
 const defaultFilters = () => ({
   reqMajor: true,
   reqGeneral: true,
-  elecMajor: true
+  elecMajor: true,
+  elecGeneral: true
 });
 
 /** 跨页面共享的界面状态（检索条件、图谱视图、培养计划视图、弹窗） */

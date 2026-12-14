@@ -8,13 +8,15 @@ import {
   dropCourse,
   buildPlanModel,
   buildCurriculumGraph,
-  getPlanSummary
+  getPlanSummary,
+  addCustomCourse,
+  removeCustomCourse
 } from "@/services/courses";
 import { computeCurriculumLayout } from "@/services/graphLayout";
 import { addTask, getTaskSummary } from "@/services/tasks";
 import { datePeriod, diffDays, localDateString, formatCredits, clone } from "@/services/utils";
 
-const ALL_FILTERS = { reqMajor: true, reqGeneral: true, elecMajor: true };
+const ALL_FILTERS = { reqMajor: true, reqGeneral: true, elecMajor: true, elecGeneral: true };
 
 const fresh = () => clone(INITIAL_COURSES);
 const byId = (courses, id) => getCourse(courses, id);
@@ -67,30 +69,104 @@ describe("课程检索（常规视图）", () => {
     expect([...semesters].sort((a, b) => a - b)).toEqual(semesters);
   });
 
-  it("只展示专业必修、通识必修、专业选修三类课程", () => {
+  it("展示专业必修、通识必修、专业选修、通识选修四类课程", () => {
     const courses = fresh();
     const list = getFilteredTableCourses(courses, { query: "", filters: ALL_FILTERS, sortBy: "code" });
-    expect(list.every((c) => !(c.category === "elective" && c.subCategory === "general"))).toBe(true);
     expect(list.every((c) => c.category !== "other")).toBe(true);
-    expect(list).toHaveLength(21);
+    expect(list).toHaveLength(22);
+    expect(new Set(list.map((c) => `${c.category}-${c.subCategory}`))).toEqual(
+      new Set(["required-major", "required-general", "elective-major", "elective-general"])
+    );
   });
 
-  it("三个筛选开关分别控制对应类别", () => {
+  it("四个筛选开关分别控制对应类别", () => {
     const courses = fresh();
     const onlyMajorRequired = getFilteredTableCourses(courses, {
       query: "",
-      filters: { reqMajor: true, reqGeneral: false, elecMajor: false },
+      filters: { reqMajor: true, reqGeneral: false, elecMajor: false, elecGeneral: false },
       sortBy: "code"
     });
     expect(onlyMajorRequired.every((c) => c.category === "required" && c.subCategory === "major")).toBe(true);
     expect(onlyMajorRequired.length).toBeGreaterThan(0);
 
+    const onlyGeneralElective = getFilteredTableCourses(courses, {
+      query: "",
+      filters: { reqMajor: false, reqGeneral: false, elecMajor: false, elecGeneral: true },
+      sortBy: "code"
+    });
+    expect(onlyGeneralElective).toHaveLength(1);
+
     const noCourses = getFilteredTableCourses(courses, {
       query: "",
-      filters: { reqMajor: false, reqGeneral: false, elecMajor: false },
+      filters: { reqMajor: false, reqGeneral: false, elecMajor: false, elecGeneral: false },
       sortBy: "code"
     });
     expect(noCourses).toHaveLength(0);
+  });
+});
+
+describe("自定义课程", () => {
+  it("时间冲突时创建失败", () => {
+    const courses = fresh();
+    const result = addCustomCourse(courses, "软件工程", {
+      name: "学术英语写作",
+      categoryKey: "generalElective",
+      status: "in_progress",
+      credits: 2,
+      day: 3,
+      start: 7,
+      span: 2
+    });
+    expect(result.error).toContain("时间冲突");
+    expect(courses).toHaveLength(22);
+  });
+
+  it("创建成功后出现在常规视图与课表，但不进培养计划与图谱", () => {
+    const courses = fresh();
+    const result = addCustomCourse(courses, "软件工程", {
+      name: "学术英语写作",
+      categoryKey: "generalElective",
+      status: "in_progress",
+      credits: 2,
+      day: 1,
+      start: 1,
+      span: 2
+    });
+    expect(result.error).toBe("");
+    const course = result.course;
+    expect(course.custom).toBe(true);
+    expect(course.schedule).toEqual([{ day: 1, start: 1, span: 2 }]);
+
+    const list = getFilteredTableCourses(courses, { query: "", filters: ALL_FILTERS, sortBy: "code" });
+    expect(list.some((c) => c.id === course.id)).toBe(true);
+
+    const hidden = getFilteredTableCourses(courses, {
+      query: "",
+      filters: { ...ALL_FILTERS, elecGeneral: false },
+      sortBy: "code"
+    });
+    expect(hidden.some((c) => c.id === course.id)).toBe(false);
+
+    expect(buildPlanModel(courses, "软件工程").items.some((i) => i.name === "学术英语写作")).toBe(false);
+    expect(buildCurriculumGraph(courses, "软件工程").items.some((i) => i.name === "学术英语写作")).toBe(
+      false
+    );
+
+    expect(removeCustomCourse(courses, course.id)).toBe("");
+    expect(courses).toHaveLength(22);
+  });
+
+  it("未修状态的自定义课程也可以创建", () => {
+    const courses = fresh();
+    const result = addCustomCourse(courses, "软件工程", {
+      name: "新生导论",
+      categoryKey: "majorElective",
+      status: "pending",
+      credits: 1
+    });
+    expect(result.error).toBe("");
+    expect(result.course.status).toBe("pending");
+    expect(result.course.schedule).toEqual([]);
   });
 });
 

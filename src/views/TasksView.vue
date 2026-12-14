@@ -10,6 +10,7 @@ import { useToast } from "@/composables/useToast";
 
 const taskStore = useTaskStore();
 const courseStore = useCourseStore();
+const courseOptions = computed(() => courseStore.courses.filter((c) => !c.custom));
 const ui = useUiStore();
 const { showToast } = useToast();
 
@@ -103,7 +104,7 @@ function remove(task) {
             v-model="form.courseId"
             class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
           >
-            <option v-for="course in courseStore.courses" :key="course.id" :value="course.id">
+            <option v-for="course in courseOptions" :key="course.id" :value="course.id">
               {{ course.code }} · {{ course.shortName }}
             </option>
           </select>
@@ -169,7 +170,7 @@ function remove(task) {
             class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
           >
             <option value="all">全部课程</option>
-            <option v-for="course in courseStore.courses" :key="course.id" :value="course.id">
+            <option v-for="course in courseOptions" :key="course.id" :value="course.id">
               {{ course.shortName }}
             </option>
           </select>

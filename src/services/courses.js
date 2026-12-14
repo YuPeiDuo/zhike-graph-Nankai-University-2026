@@ -26,6 +26,7 @@ export function getCategoryLabel(c) {
 /** 依据先修完成情况重算未选课程的解锁状态 */
 export function recomputeUnlocks(courses) {
   courses.forEach((c) => {
+    if (c.custom) return;
     if (c.status === "mastered" || c.status === "in_progress" || c.status === "failed") return;
     const allMet = c.prereqs.every((pid) => {
       const p = getCourse(courses, pid);
@@ -110,7 +111,6 @@ export function getFilteredTableCourses(courses, { query = "", filters, sortBy =
   const f = filters;
   const list = courses.filter((c) => {
     if (c.category === "other") return false;
-    if (c.category === "elective" && c.subCategory === "general") return false;
     if (
       q &&
       !(
@@ -125,6 +125,7 @@ export function getFilteredTableCourses(courses, { query = "", filters, sortBy =
     if (!f.reqMajor && c.category === "required" && c.subCategory === "major") return false;
     if (!f.reqGeneral && c.category === "required" && c.subCategory === "general") return false;
     if (!f.elecMajor && c.category === "elective" && c.subCategory === "major") return false;
+    if (!f.elecGeneral && c.category === "elective" && c.subCategory === "general") return false;
     return true;
   });
 
@@ -416,4 +417,80 @@ export function findCurriculumNode(courses, major, courseId, overrides = {}) {
   return (
     buildCurriculumGraph(courses, major, overrides).items.find((item) => item.courseId === courseId) || null
   );
+}
+
+// ---------------------------------------------------------------------------
+// 自定义课程：只在课程检索常规视图（与我的课表）中出现
+// ---------------------------------------------------------------------------
+
+const CUSTOM_CATEGORY_MAP = {
+  majorRequired: { category: "required", subCategory: "major" },
+  generalRequired: { category: "required", subCategory: "general" },
+  majorElective: { category: "elective", subCategory: "major" },
+  generalElective: { category: "elective", subCategory: "general" }
+};
+
+const CUSTOM_STATUS_SET = new Set(["mastered", "in_progress", "pending", "failed"]);
+
+/** 创建一门自定义课程；返回 { error, course } */
+export function addCustomCourse(courses, major, payload = {}) {
+  const name = String(payload.name || "").trim();
+  if (!name) return { error: "请输入课程名称", course: null };
+
+  const credits = Number(payload.credits);
+  if (!Number.isFinite(credits) || credits <= 0) return { error: "请输入有效的学分", course: null };
+
+  const category = CUSTOM_CATEGORY_MAP[payload.categoryKey];
+  if (!category) return { error: "请选择课程类别", course: null };
+
+  if (!CUSTOM_STATUS_SET.has(payload.status)) return { error: "请选择修读状态", course: null };
+
+  let schedule = [];
+  if (payload.status === "in_progress") {
+    const day = Number(payload.day);
+    const start = Number(payload.start);
+    const span = Number(payload.span) || 1;
+    if (!day || !start) return { error: "在修课程需要指定上课时间", course: null };
+    if (start + span - 1 > 14) return { error: "上课节次超出课表范围", course: null };
+    schedule = [{ day, start, span }];
+    const conflict = findScheduleConflict(courses, major, { id: "__new_custom__", schedule }, schedule);
+    if (conflict) return { error: `与《${conflict.shortName}》上课时间冲突，创建失败`, course: null };
+  }
+
+  const course = {
+    id: `CUSTOM-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    code: "自定义",
+    name,
+    shortName: name.length > 6 ? `${name.slice(0, 6)}…` : name,
+    college: "自定义课程",
+    teacher: "—",
+    credits: Math.round(credits * 10) / 10,
+    semester: 0,
+    category: category.category,
+    subCategory: category.subCategory,
+    inPlan: false,
+    inGraph: false,
+    isPE: false,
+    isE: false,
+    custom: true,
+    majors: [major],
+    prereqs: [],
+    status: payload.status,
+    score: payload.status === "mastered" ? 85 : null,
+    layer: 0,
+    row: 0,
+    room: "自定义",
+    schedule,
+    desc: "课程检索中手动添加的自定义课程，仅用于本机演示。"
+  };
+  courses.push(course);
+  return { error: "", course };
+}
+
+/** 删除自定义课程 */
+export function removeCustomCourse(courses, id) {
+  const index = courses.findIndex((c) => c.id === id && c.custom);
+  if (index === -1) return "课程不存在";
+  courses.splice(index, 1);
+  return "";
 }

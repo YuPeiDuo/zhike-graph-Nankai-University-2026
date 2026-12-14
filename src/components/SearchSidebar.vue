@@ -13,6 +13,18 @@ const ui = useUiStore();
 const { query, sortBy } = storeToRefs(ui);
 
 const isGraph = computed(() => props.view === "graph");
+const requiredChecked = computed(() => ui.filters.reqMajor && ui.filters.reqGeneral);
+const electiveChecked = computed(() => ui.filters.elecMajor && ui.filters.elecGeneral);
+
+function toggleGroup(group, checked) {
+  if (group === "required") {
+    ui.filters.reqMajor = checked;
+    ui.filters.reqGeneral = checked;
+  } else {
+    ui.filters.elecMajor = checked;
+    ui.filters.elecGeneral = checked;
+  }
+}
 </script>
 
 <template>
@@ -75,26 +87,54 @@ const isGraph = computed(() => props.view === "graph");
           </div>
         </div>
         <p class="text-[11px] text-slate-400 leading-relaxed pt-1">
-          图谱按 8 个学期分列，箭头表示课程库中真实的先修关系；下方单独一条路径展示通识与思政课程，互不连边。
+          图谱按 8 个学期分列，箭头表示课程之间的先修关系；下方单独一条路径展示通识与思政课程，互不连边。点击任意课程可查看先修、后续并切换状态。
         </p>
       </div>
     </template>
 
     <template v-else>
-      <div class="space-y-2 pt-1 border-t border-slate-100 text-xs">
-        <div class="font-semibold text-slate-700">筛选课程</div>
-        <label class="flex items-center gap-2 font-medium text-slate-700 cursor-pointer">
-          <input v-model="ui.filters.reqMajor" type="checkbox" class="rounded text-blue-600" />
-          <span>专业必修</span>
+      <div class="space-y-1.5 pt-1 border-t border-slate-100 text-xs">
+        <div class="font-semibold text-slate-700 mb-1">筛选课程</div>
+
+        <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+          <input
+            type="checkbox"
+            class="rounded text-blue-600"
+            :checked="requiredChecked"
+            @change="toggleGroup('required', $event.target.checked)"
+          />
+          <span>必修课程</span>
         </label>
-        <label class="flex items-center gap-2 font-medium text-slate-700 cursor-pointer">
-          <input v-model="ui.filters.reqGeneral" type="checkbox" class="rounded text-blue-600" />
-          <span>通识必修</span>
+        <div class="pl-5 space-y-1.5">
+          <label class="flex items-center gap-2 font-medium text-slate-600 cursor-pointer">
+            <input v-model="ui.filters.reqMajor" type="checkbox" class="rounded text-blue-600" />
+            <span>专业必修</span>
+          </label>
+          <label class="flex items-center gap-2 font-medium text-slate-600 cursor-pointer">
+            <input v-model="ui.filters.reqGeneral" type="checkbox" class="rounded text-blue-600" />
+            <span>通识必修</span>
+          </label>
+        </div>
+
+        <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer pt-1">
+          <input
+            type="checkbox"
+            class="rounded text-blue-600"
+            :checked="electiveChecked"
+            @change="toggleGroup('elective', $event.target.checked)"
+          />
+          <span>选修课程</span>
         </label>
-        <label class="flex items-center gap-2 font-medium text-slate-700 cursor-pointer">
-          <input v-model="ui.filters.elecMajor" type="checkbox" class="rounded text-blue-600" />
-          <span>专业选修</span>
-        </label>
+        <div class="pl-5 space-y-1.5">
+          <label class="flex items-center gap-2 font-medium text-slate-600 cursor-pointer">
+            <input v-model="ui.filters.elecMajor" type="checkbox" class="rounded text-blue-600" />
+            <span>专业选修</span>
+          </label>
+          <label class="flex items-center gap-2 font-medium text-slate-600 cursor-pointer">
+            <input v-model="ui.filters.elecGeneral" type="checkbox" class="rounded text-blue-600" />
+            <span>通识选修</span>
+          </label>
+        </div>
       </div>
 
       <div class="pt-2 border-t border-slate-100">

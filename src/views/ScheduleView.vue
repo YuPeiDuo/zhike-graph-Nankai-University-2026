@@ -1,12 +1,10 @@
 <script setup>
 import { computed } from "vue";
-import { useRouter } from "vue-router";
 import { useCourseStore } from "@/stores/courses";
 import { useUserStore } from "@/stores/user";
 import { useUiStore } from "@/stores/ui";
 import { useCourseLocate } from "@/composables/useCourseLocate";
 
-const router = useRouter();
 const courseStore = useCourseStore();
 const user = useUserStore();
 const ui = useUiStore();
@@ -74,12 +72,6 @@ function examOf(course) {
           点击课表中的课程可编辑教材/教室/考试/大作业备注，或反向定位至课程检索与树状图谱
         </p>
       </div>
-      <button
-        class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition"
-        @click="router.push({ name: 'selection' })"
-      >
-        + 去选课中心加课
-      </button>
     </div>
 
     <div class="grid grid-cols-1 xl:grid-cols-4 gap-4">
@@ -148,7 +140,7 @@ function examOf(course) {
         </div>
         <div class="space-y-2.5 max-h-[540px] overflow-y-auto custom-scroll pr-1">
           <p v-if="!activeCourses.length" class="text-xs text-slate-400 py-8 text-center">
-            暂无在修课程，可前往选课中心添加
+            暂无在修课程，可在课程检索中自定义添加
           </p>
           <div
             v-for="course in activeCourses"

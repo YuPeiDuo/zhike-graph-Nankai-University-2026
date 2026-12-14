@@ -1,6 +1,12 @@
 import { defineStore } from "pinia";
 import { INITIAL_COURSES, INITIAL_NOTES } from "@/data/courses";
-import { recomputeUnlocks, setCourseStatus, dropCourse } from "@/services/courses";
+import {
+  recomputeUnlocks,
+  setCourseStatus,
+  dropCourse,
+  addCustomCourse as createCustomCourse,
+  removeCustomCourse
+} from "@/services/courses";
 import { loadProfile } from "@/services/storage";
 import { PLAN_STATUS_META } from "@/data/plan";
 import { clone } from "@/services/utils";
@@ -34,17 +40,20 @@ export const useCourseStore = defineStore("courses", {
         // 已有课程保留本地的修读状态与成绩，避免旧存档把页面变回旧数据。
         if (Array.isArray(data.courses) && data.courses.length) {
           const saved = new Map(data.courses.map((c) => [c.id, c]));
-          this.courses = INITIAL_COURSES.map((base) => {
-            const prev = saved.get(base.id);
-            if (!prev) return clone(base);
+          const base = INITIAL_COURSES.map((item) => {
+            const prev = saved.get(item.id);
+            if (!prev) return clone(item);
             return {
-              ...base,
-              status: prev.status ?? base.status,
-              score: prev.score ?? base.score,
-              schedule: prev.schedule ?? base.schedule,
+              ...item,
+              status: prev.status ?? item.status,
+              score: prev.score ?? item.score,
+              schedule: prev.schedule ?? item.schedule,
               retakeScore: prev.retakeScore
             };
           });
+          // 保留用户自己添加的课程
+          const custom = data.courses.filter((c) => c && c.custom);
+          this.courses = [...base, ...custom];
         }
         if (data.notes) {
           const ids = new Set(this.courses.map((c) => c.id));
@@ -71,6 +80,12 @@ export const useCourseStore = defineStore("courses", {
     },
     saveNote(id, note) {
       this.notes[id] = { ...note };
+    },
+    addCustom(payload) {
+      return createCustomCourse(this.courses, useUserStore().major, payload);
+    },
+    removeCustom(id) {
+      return removeCustomCourse(this.courses, id);
     },
     setPlanStatus(code, status) {
       if (!Object.hasOwn(PLAN_STATUS_META, status)) return "无效状态";

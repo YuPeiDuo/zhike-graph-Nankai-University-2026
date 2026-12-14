@@ -18,7 +18,6 @@ const links = [
   { name: "plan", label: "培养计划" },
   { name: "schedule", label: "我的课表" },
   { name: "search", label: "课程检索" },
-  { name: "selection", label: "选课中心" },
   { name: "tasks", label: "任务提醒" }
 ];
 

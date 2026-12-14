@@ -8,7 +8,7 @@ const props = defineProps({
   locatedId: { type: String, default: null },
   graphIds: { type: Array, default: () => [] }
 });
-const emit = defineEmits(["open", "locate"]);
+const emit = defineEmits(["open", "locate", "remove-custom"]);
 
 const bodyRef = ref(null);
 
@@ -43,21 +43,23 @@ watch(
           v-for="course in list"
           :key="course.id"
           :data-row-course="course.id"
-          tabindex="0"
-          class="cursor-pointer transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400"
-          :class="
+          :tabindex="course.custom ? -1 : 0"
+          class="transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400"
+          :class="[
+            course.custom ? 'cursor-default' : 'cursor-pointer',
             locatedId === course.id ? 'bg-amber-50 ring-1 ring-inset ring-amber-300' : 'hover:bg-blue-50/40'
-          "
-          :aria-label="`查看课程：${course.name}`"
-          @click="emit('open', course.id)"
-          @keydown.enter.prevent="emit('open', course.id)"
-          @keydown.space.prevent="emit('open', course.id)"
+          ]"
+          :aria-label="course.custom ? `自定义课程：${course.name}` : `查看课程：${course.name}`"
+          @click="course.custom ? null : emit('open', course.id)"
+          @keydown.enter.prevent="course.custom ? null : emit('open', course.id)"
+          @keydown.space.prevent="course.custom ? null : emit('open', course.id)"
         >
           <td class="py-3 px-4 font-mono text-slate-600">{{ course.code }}</td>
           <td class="py-3 px-4">
             <div class="font-semibold text-slate-900">{{ course.name }}</div>
             <div class="text-[11px] text-slate-400">
-              {{ getCategoryLabel(course) }} · 第{{ course.semester }}学期
+              {{ getCategoryLabel(course) }} ·
+              {{ course.custom ? "自定义课程" : `第${course.semester}学期` }}
             </div>
           </td>
           <td class="py-3 px-4 text-slate-600">{{ course.college }}</td>
@@ -73,7 +75,14 @@ watch(
           <td class="py-3 px-4"><StatusBadge :status="course.status" /></td>
           <td class="py-3 px-4 text-right">
             <button
-              v-if="graphIds.includes(course.id)"
+              v-if="course.custom"
+              class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-[11px] font-medium transition"
+              @click.stop="emit('remove-custom', course.id)"
+            >
+              删除
+            </button>
+            <button
+              v-else-if="graphIds.includes(course.id)"
               class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[11px] font-medium transition"
               @click.stop="emit('locate', course.id, 'graph')"
             >
