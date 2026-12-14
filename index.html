@@ -9,6 +9,30 @@
   </head>
   <body class="bg-slate-50 text-slate-800 min-h-screen">
     <div id="app"></div>
+    <script>
+      // 直接双击 index.html（file:// 协议）时，浏览器会拦截 ES Module，
+      // 页面会空白，这里给出可操作的提示；通过 npm run dev 访问时不生效。
+      if (location.protocol === "file:") {
+        document.addEventListener("DOMContentLoaded", function () {
+          var app = document.getElementById("app");
+          if (!app) return;
+          app.innerHTML =
+            '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;padding:24px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Microsoft YaHei,sans-serif">' +
+            '<div style="max-width:600px;background:#fff;border-radius:18px;padding:32px 36px;line-height:1.9;color:#475569;box-shadow:0 20px 50px rgba(2,6,23,.45)">' +
+            '<div style="display:inline-block;background:#dbeafe;color:#1d4ed8;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:14px">Vite 工程</div>' +
+            '<h1 style="margin:0 0 10px;font-size:22px;color:#0f172a">这个页面需要通过本地服务器打开</h1>' +
+            '<p style="margin:0 0 14px">双击 index.html 打开时，浏览器会因安全策略拦截 ES Module 脚本，所以页面是空白的——这不是代码报错。</p>' +
+            '<p style="margin:0 0 8px;font-weight:700;color:#0f172a">推荐方式（任选其一）</p>' +
+            '<ol style="margin:0 0 16px;padding-left:22px">' +
+            '<li>双击项目文件夹里的 <b>启动项目.bat</b>，会自动启动并打开浏览器；</li>' +
+            '<li>或在项目目录执行 <code style="background:#f1f5f9;padding:2px 6px;border-radius:6px">npm install</code>（首次）后执行 <code style="background:#f1f5f9;padding:2px 6px;border-radius:6px">npm run dev</code>，再访问 <b>http://127.0.0.1:5173/</b>；</li>' +
+            '<li>或执行 <code style="background:#f1f5f9;padding:2px 6px;border-radius:6px">npm run build</code> 后执行 <code style="background:#f1f5f9;padding:2px 6px;border-radius:6px">npm run preview</code>，访问 <b>http://127.0.0.1:4173/</b>。</li>' +
+            '</ol>' +
+            '<p style="margin:0;color:#94a3b8;font-size:13px">演示账号：2024081201 ／ 密码：123456（专业选择软件工程）</p>' +
+            "</div></div>";
+        });
+      }
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

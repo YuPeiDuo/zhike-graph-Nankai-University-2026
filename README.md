@@ -98,6 +98,14 @@ npm run dev
 
 > 项目同时兼容 pnpm：`pnpm install && pnpm dev`。
 
+### 常见问题：为什么不能直接双击 index.html？
+
+本项目是 Vite 工程，`index.html` 只是入口模板，需要经过开发服务器编译后再访问。直接双击时浏览器以 `file://` 协议打开，会因安全策略拦截 ES Module 脚本，页面不会渲染应用（现在会显示一段操作提示）。
+
+- **Windows 一键启动**：双击项目根目录的 `启动项目.bat`，会自动检查 Node.js、安装依赖（首次）、启动服务器并打开浏览器。
+- 或者手动执行 `npm install` → `npm run dev`，再访问 `http://127.0.0.1:5173/`。
+- 或者执行 `npm run build` → `npm run preview`，访问 `http://127.0.0.1:4173/`。
+
 ## 构建步骤
 
 ```bash
@@ -122,6 +130,7 @@ zhike-graph/
 ├── postcss.config.js
 ├── eslint.config.js
 ├── .prettierrc
+├── 启动项目.bat               # Windows 一键启动（安装依赖 + 启动开发服务器 + 打开浏览器）
 ├── public/
 │   └── favicon.svg
 ├── src/
